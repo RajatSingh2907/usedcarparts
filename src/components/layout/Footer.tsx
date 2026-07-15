@@ -29,7 +29,7 @@ export default function Footer() {
 
           {/* Brand Column */}
           <div className="lg:col-span-1">
-            <h3 className="text-base font-bold text-slate-950 dark:text-white">Parts Central of Texas</h3>
+            <h3 className="text-base font-bold text-slate-950 dark:text-white">Parts Central of Texas LLC</h3>
             <p className="mt-3 text-sm leading-7">
               11011 Richmond Ave<br />
               Houston, TX 77042, USA
