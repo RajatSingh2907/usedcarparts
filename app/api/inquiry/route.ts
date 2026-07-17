@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 
 type InquiryRequest = {
+  vin?: string;
   year?: string;
   make?: string;
   model?: string;
@@ -17,7 +18,7 @@ type InquiryRequest = {
   phone?: string;
 };
 
-type InquiryData = Required<InquiryRequest>;
+type InquiryData = Required<Omit<InquiryRequest, "vin">> & { vin: string };
 
 type SmtpConfig = {
   host: string;
@@ -39,6 +40,7 @@ const placeholderValues = new Set([
   "Select Make",
   "Select make first",
   "Select Model",
+  "Choose Part",
   "Select Part",
   "Select Engine Size",
   "Select Transmission",
@@ -64,6 +66,7 @@ function extractEmailAddress(value: string) {
 
 function formatRequest(data: InquiryData) {
   return [
+    ...(data.vin ? [["VIN", data.vin]] : []),
     ["Year", data.year],
     ["Make", data.make],
     ["Model", data.model],
@@ -102,6 +105,7 @@ function buildHtml(data: InquiryData, heading: string) {
 function buildCustomerConfirmationHtml(data: InquiryData) {
   const requestedPart = `${data.year} ${data.make} ${data.model} ${data.part}`;
   const rows = [
+    ...(data.vin ? [["VIN", data.vin]] : []),
     ["Year", data.year],
     ["Make", data.make],
     ["Model", data.model],
@@ -209,6 +213,7 @@ async function sendLeadToDashboard(data: InquiryData) {
     part: data.part,
     status: "New",
     trasmission: data.transmission,
+    vin: data.vin,
     year: data.year,
     zipcode: data.zipCode,
   };
@@ -410,6 +415,7 @@ async function sendMail({
 export async function POST(request: Request) {
   const payload = (await request.json()) as InquiryRequest;
   const data = {
+    vin: clean(payload.vin).toUpperCase(),
     year: clean(payload.year),
     make: clean(payload.make),
     model: clean(payload.model),
@@ -422,7 +428,20 @@ export async function POST(request: Request) {
     phone: clean(payload.phone),
   };
 
-  const missingField = Object.values(data).some(
+  const requiredData = {
+    year: data.year,
+    make: data.make,
+    model: data.model,
+    part: data.part,
+    engineSize: data.engineSize,
+    transmission: data.transmission,
+    fullName: data.fullName,
+    email: data.email,
+    zipCode: data.zipCode,
+    phone: data.phone,
+  };
+
+  const missingField = Object.values(requiredData).some(
     (value) => !value || placeholderValues.has(value),
   );
 

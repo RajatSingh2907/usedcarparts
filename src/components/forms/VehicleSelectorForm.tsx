@@ -4,7 +4,23 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 type SubmitStatus = "idle" | "sending" | "success" | "error";
+type VinStatus = "idle" | "decoding" | "success" | "error";
 type Theme = "dark" | "light";
+type FieldKey = "vin" | "year" | "make" | "model" | "engineSize" | "transmission" | "part" | "fullName" | "email" | "zipCode" | "phone";
+
+
+type DecodedVinResponse = {
+  vin: string;
+  year: string;
+  make: string;
+  model: string;
+  engineSize: string;
+  transmission: string;
+  trim?: string;
+  bodyClass?: string;
+  fuelType?: string;
+  message?: string;
+};
 
 const years = ["Select Year", ...Array.from({ length: 66 }, (_, index) => String(new Date().getFullYear() - index))];
 const makes = [
@@ -18,6 +34,42 @@ const makes = [
 
 function normalizeMakeKey(make: string): string {
   return make.split(/[\s\-]+/).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join("");
+}
+
+function normalizeComparable(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function findOptionMatch(options: string[], value: string) {
+  const normalizedValue = normalizeComparable(value);
+  return options.find((option) => normalizeComparable(option) === normalizedValue);
+}
+
+function normalizeDecodedMake(make: string) {
+  const normalized = normalizeComparable(make);
+  const aliases: Record<string, string> = {
+    chevrolet: "Chevy",
+    mercedesbenz: "Mercedes",
+    mercedes: "Mercedes",
+    landrover: "Land Rover",
+    rollsroyce: "Rolls-Royce",
+    ram: "RAM",
+    volkswagen: "Volkswagen",
+  };
+
+  return aliases[normalized] ?? findOptionMatch(makes, make) ?? make;
+}
+
+function findModelMatch(options: string[], model: string) {
+  return findOptionMatch(options, model) ?? model;
+}
+
+function findEngineSizeMatch(value: string) {
+  return findOptionMatch(engineSizes, value) ?? value;
+}
+
+function findTransmissionMatch(value: string) {
+  return findOptionMatch(transmissions, value) ?? value;
 }
 
 const modelsByMake: Record<string, string[]> = {
@@ -840,18 +892,20 @@ function cx(...classes: Array<string | false | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
-function SelectField({ label, name, options, value, onChange, theme }: { label: string; name: string; options: string[]; value?: string; onChange?: (value: string) => void; theme: Theme; }) {
-  const isDark = theme === "dark";
+function SelectField({ label, name, options, value, onChange, filled = true, hasError = false }: { label: string; name: string; options: string[]; value?: string; onChange?: (value: string) => void; filled?: boolean; hasError?: boolean; }) {
   return (
     <label className="block">
-      <span className={cx("mb-1.5 block text-xs font-semibold uppercase tracking-wider", isDark ? "text-slate-300" : "text-slate-600")}>{label}</span>
+      <span className="mb-1 block text-[12px] font-black uppercase tracking-[0.12em] text-slate-900 dark:text-white/85">{label}</span>
       <div className="relative">
+
         <select
           className={cx(
-            "h-11 w-full appearance-none rounded-xl border px-3.5 pr-8 text-sm font-medium outline-none transition-all duration-200",
-            isDark
-              ? "border-white/10 bg-slate-800/70 text-white focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20"
-              : "border-slate-300 bg-white text-slate-900 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100",
+            "h-10 w-full appearance-none rounded-lg border bg-white px-3 pr-8 text-[13px] font-semibold outline-none transition-all duration-200 focus:ring-2",
+            hasError
+              ? "border-red-400 text-slate-900 ring-2 ring-red-200 focus:border-red-500 focus:ring-red-300"
+              : filled
+                ? "border-white/0 text-slate-900 shadow-sm focus:border-blue-400 focus:ring-blue-200"
+                : "border-white/0 text-slate-400 shadow-sm focus:border-blue-400 focus:ring-blue-200",
           )}
           name={name}
           onChange={(event) => onChange?.(event.target.value)}
@@ -860,58 +914,203 @@ function SelectField({ label, name, options, value, onChange, theme }: { label: 
         >
           {options.map((option, index) => (<option key={`${option}-${index}`}>{option}</option>))}
         </select>
+        <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+          v
+        </span>
       </div>
     </label>
   );
 }
 
-function TextField({ label, name, placeholder, type = "text", theme }: { label: string; name: string; placeholder: string; type?: string; theme: Theme; }) {
-  const isDark = theme === "dark";
+
+function TextField({
+  label,
+  name,
+  onChange,
+  placeholder,
+  required = true,
+  type = "text",
+  value,
+  hasError = false,
+}: {
+  label: string;
+  name: string;
+  onChange?: (value: string) => void;
+  placeholder: string;
+  required?: boolean;
+  type?: string;
+  value?: string;
+  hasError?: boolean;
+}) {
   return (
     <label className="block">
-      <span className={cx("mb-1.5 block text-xs font-semibold uppercase tracking-wider", isDark ? "text-slate-300" : "text-slate-600")}>{label}</span>
+      <span className="mb-1 block text-[12px] font-black uppercase tracking-[0.12em] text-slate-900 dark:text-white/85">{label}</span>
       <input
+
         className={cx(
-            "h-11 w-full rounded-xl border px-3.5 text-sm font-medium outline-none transition-all duration-200",
-          isDark
-            ? "border-white/10 bg-slate-800/70 text-white placeholder:text-slate-500 focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/20"
-            : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100",
+          "h-10 w-full rounded-lg border bg-white px-3 text-[13px] font-semibold text-slate-900 outline-none transition-all duration-200 placeholder:text-slate-400 focus:ring-2",
+          hasError
+            ? "border-red-400 ring-2 ring-red-200 focus:border-red-500 focus:ring-red-300"
+            : "border-white/0 shadow-sm focus:border-blue-400 focus:ring-blue-200",
         )}
         name={name}
+        onChange={(event) => onChange?.(event.target.value)}
         placeholder={placeholder}
-        required
+        required={required}
         type={type}
+        value={value}
       />
     </label>
   );
 }
 
+function ShieldIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+      <path
+        d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
+  const isDark = theme === "dark";
   const searchParams = useSearchParams();
   const paramMake = searchParams.get("make") ?? "";
   const paramPart = searchParams.get("part") ?? "";
 
   const initialMake = makes.find((m) => m.toLowerCase() === paramMake.toLowerCase()) ?? "Select Make";
+  const [selectedYear, setSelectedYear] = useState("Select Year");
   const [selectedMake, setSelectedMake] = useState(initialMake);
   const [selectedModel, setSelectedModel] = useState("Select Model");
+  const [selectedEngineSize, setSelectedEngineSize] = useState("Select Engine Size");
+  const [selectedTransmission, setSelectedTransmission] = useState("Select Transmission");
+  const [vin, setVin] = useState("");
+  const [vinStatus, setVinStatus] = useState<VinStatus>("idle");
+  const [vinMessage, setVinMessage] = useState("");
+  const [decodedVehicleNote, setDecodedVehicleNote] = useState("");
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>("idle");
   const [submitMessage, setSubmitMessage] = useState("");
 
   const normalizedKey = normalizeMakeKey(selectedMake);
+  const [missingField, setMissingField] = useState<FieldKey | null>(null);
+
   const models = modelsByMake[normalizedKey] ?? modelsByMake[selectedMake] ?? [];
-  const modelOptions = selectedMake === "Select Make" ? ["Select make first"] : ["Select Model", ...(models.length ? models : fallbackModels)];
+  const baseModelOptions = selectedMake === "Select Make" ? ["Select make first"] : ["Select Model", ...(models.length ? models : fallbackModels)];
+  const modelOptions = selectedModel && !baseModelOptions.includes(selectedModel)
+    ? [...baseModelOptions, selectedModel]
+    : baseModelOptions;
+  const engineSizeOptions = selectedEngineSize && !engineSizes.includes(selectedEngineSize)
+    ? [...engineSizes, selectedEngineSize]
+    : engineSizes;
+  const transmissionOptions = selectedTransmission && !transmissions.includes(selectedTransmission)
+    ? [...transmissions, selectedTransmission]
+    : transmissions;
+  const partOptions = paramPart ? [paramPart, ...parts.filter((p) => p !== paramPart)] : parts;
   const isSending = submitStatus === "sending";
-  const isDark = theme === "dark";
+  const isDecodingVin = vinStatus === "decoding";
+
+  function updateMake(make: string) {
+    setSelectedMake(make);
+    setSelectedModel(make === "Select Make" ? "Select make first" : "Select Model");
+  }
+
+  async function handleVinDecode() {
+    const normalizedVin = vin.trim().toUpperCase();
+    setVin(normalizedVin);
+    setVinStatus("decoding");
+    setVinMessage("");
+    setDecodedVehicleNote("");
+
+    try {
+      const response = await fetch(`/api/vin-decode?vin=${encodeURIComponent(normalizedVin)}`);
+      const result = (await response.json()) as DecodedVinResponse;
+
+      if (!response.ok) {
+        setVinStatus("error");
+        setVinMessage(result.message ?? "Unable to decode VIN. Please check it and try again.");
+        return;
+      }
+
+      const decodedMake = normalizeDecodedMake(result.make);
+      const decodedKey = normalizeMakeKey(decodedMake);
+      const decodedModels = modelsByMake[decodedKey] ?? modelsByMake[decodedMake] ?? [];
+      const decodedModelOptions = decodedMake === "Select Make"
+        ? ["Select make first"]
+        : ["Select Model", ...(decodedModels.length ? decodedModels : fallbackModels)];
+
+      setSelectedYear(years.includes(result.year) ? result.year : "Select Year");
+      setSelectedMake(makes.includes(decodedMake) ? decodedMake : "Select Make");
+      setSelectedModel(result.model ? findModelMatch(decodedModelOptions, result.model) : "Select Model");
+      setSelectedEngineSize(result.engineSize ? findEngineSizeMatch(result.engineSize) : "Select Engine Size");
+      setSelectedTransmission(result.transmission ? findTransmissionMatch(result.transmission) : "Select Transmission");
+      setVinStatus("success");
+      setVinMessage("Vehicle details found. Please review them and choose the part you need.");
+      setDecodedVehicleNote(
+        [result.year, decodedMake, result.model, result.trim].filter(Boolean).join(" "),
+      );
+    } catch {
+      setVinStatus("error");
+      setVinMessage("Unable to decode VIN. Please try again or enter vehicle details manually.");
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+    setMissingField(null);
     setSubmitStatus("sending");
     setSubmitMessage("");
+
     try {
+      // Highlight the first missing required field (HTML won't apply custom red styles)
+      const formDataAll = new FormData(event.currentTarget);
+      const getValue = (key: FieldKey) => (formDataAll.get(key) ?? "").toString();
+
+      const vinVal = (getValue("vin") || "").trim();
+
+      const yearVal = (getValue("year") || "").trim();
+      const makeVal = (getValue("make") || "").trim();
+      const modelVal = (getValue("model") || "").trim();
+      const engineSizeVal = (getValue("engineSize") || "").trim();
+      const transmissionVal = (getValue("transmission") || "").trim();
+      const partVal = (getValue("part") || "").trim();
+      const fullNameVal = (getValue("fullName") || "").trim();
+      const emailVal = (getValue("email") || "").trim();
+      const zipCodeVal = (getValue("zipCode") || "").trim();
+      const phoneVal = (getValue("phone") || "").trim();
+
+      const isPlaceholder = (v: string) => ["", "Select Year", "Select Make", "Select make first", "Select Model", "Select Engine Size", "Select Transmission"].includes(v);
+      const missing =
+        isPlaceholder(yearVal) ? ("year" as FieldKey)
+          : isPlaceholder(makeVal) ? ("make" as FieldKey)
+            : isPlaceholder(modelVal) ? ("model" as FieldKey)
+              : isPlaceholder(engineSizeVal) ? ("engineSize" as FieldKey)
+                : isPlaceholder(transmissionVal) ? ("transmission" as FieldKey)
+                  : isPlaceholder(partVal) ? ("part" as FieldKey)
+                    : !fullNameVal ? ("fullName" as FieldKey)
+                      : !emailVal ? ("email" as FieldKey)
+                        : !zipCodeVal ? ("zipCode" as FieldKey)
+                          : !phoneVal ? ("phone" as FieldKey)
+                            : null;
+
+      if (missing) {
+        setMissingField(missing);
+        setSubmitStatus("idle");
+        setSubmitMessage("Please complete all required fields before submitting.");
+        return;
+      }
+
       const formData = new FormData(event.currentTarget);
       const response = await fetch("/api/inquiry", {
+
         body: JSON.stringify(Object.fromEntries(formData)),
+
         headers: { "Content-Type": "application/json" },
         method: "POST",
       });
@@ -924,8 +1123,15 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
       setSubmitStatus("success");
       setSubmitMessage(result.message ?? "Your request has been sent successfully.");
       form.reset();
+      setVin("");
+      setVinStatus("idle");
+      setVinMessage("");
+      setDecodedVehicleNote("");
+      setSelectedYear("Select Year");
       setSelectedMake("Select Make");
       setSelectedModel("Select make first");
+      setSelectedEngineSize("Select Engine Size");
+      setSelectedTransmission("Select Transmission");
     } catch {
       setSubmitStatus("error");
       setSubmitMessage("Unable to send request. Please try again.");
@@ -943,61 +1149,211 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
           : "border-slate-200 bg-white text-slate-900"
       )}
     >
-      <div className="mb-4 text-center">
-        <div className={cx("mx-auto mb-3 inline-flex rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em]", isDark ? "border-cyan-300/20 bg-cyan-300/10 text-cyan-200" : "border-cyan-500/20 bg-cyan-50 text-cyan-700")}>
-          Free quote in minutes
+     <h2
+  className={cx(
+    "text-center bg-gradient-to-r from-cyan-500 via-blue-500 to-sky-700 bg-clip-text text-2xl font-black tracking-tight text-transparent dark:from-cyan-300 dark:via-blue-400 dark:to-sky-500 sm:text-[1.65rem]",
+  )}
+>
+  Find Your OEM Part
+</h2>
+
+      <div className="space-y-3">
+        <div>
+          <span
+            className={cx(
+              "mb-1 block text-[10px] font-black uppercase tracking-[0.12em]",
+              isDark ? "text-white/85" : "text-slate-700"
+            )}
+          >
+            VIN (Optional)
+          </span>
+
+          <div className="flex gap-1.5">
+            <input
+              className={cx(
+                "h-10 w-full rounded-lg border px-3 text-[13px] font-semibold shadow-sm outline-none transition-all duration-200 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-300",
+                isDark
+                  ? "border-white/10 bg-white text-slate-900"
+                  : "border-slate-300 bg-white text-slate-900"
+              )}
+              name="vin"
+              onChange={(event) => {
+                const value = event.target.value.toUpperCase();
+                setVin(value);
+
+                if (vinStatus !== "idle") {
+                  setVinStatus("idle");
+                  setVinMessage("");
+                  setDecodedVehicleNote("");
+                }
+              }}
+              placeholder="VIN Number (Optional)"
+              type="text"
+              value={vin}
+            />
+
+            <button
+              type="button"
+              onClick={handleVinDecode}
+              disabled={isDecodingVin || !vin.trim()}
+              className={cx(
+                "h-10 shrink-0 rounded-lg px-3.5 text-[11px] font-black uppercase tracking-[0.06em] text-white shadow-[0_18px_42px_-18px_rgba(14,165,233,0.85)] transition-all duration-300 hover:-translate-y-1 hover:from-cyan-400 hover:via-blue-500 hover:to-sky-800 disabled:cursor-not-allowed disabled:opacity-50",
+                "bg-gradient-to-r from-cyan-500 via-blue-500 to-sky-700"
+              )}
+            >
+              {isDecodingVin ? "Decoding..." : "Decode"}
+            </button>
+
+
+
+
+
+          </div>
+
+          {vinMessage && (
+            <p
+              className={cx(
+                "mt-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold",
+                vinStatus === "error"
+                  ? isDark
+                    ? "border-red-400/40 bg-red-500/15 text-red-100"
+                    : "border-red-300 bg-red-50 text-red-700"
+                  : isDark
+                    ? "border-white/25 bg-white/15 text-white"
+                    : "border-green-300 bg-green-50 text-green-700"
+              )}
+            >
+              {vinStatus === "success"
+                ? `Vehicle detected: ${decodedVehicleNote}`
+                : vinMessage}
+            </p>
+          )}
         </div>
 
-        <h2
-          className={cx(
-            "bg-gradient-to-r from-cyan-500 via-blue-500 to-sky-700 bg-clip-text text-2xl font-black tracking-tight text-transparent dark:from-cyan-300 dark:via-blue-400 dark:to-sky-500 sm:text-[1.65rem]",
-          )}
+        <div className="grid gap-2 sm:grid-cols-2">
+          <SelectField
+            label="Year"
+            name="year"
+            onChange={setSelectedYear}
+            options={years}
+            value={selectedYear}
+            filled={selectedYear !== years[0]}
+            hasError={missingField === "year"}
+          />
+
+          <SelectField
+            label="Make"
+            name="make"
+            onChange={updateMake}
+            options={makes}
+            value={selectedMake}
+            filled={selectedMake !== makes[0]}
+            hasError={missingField === "make"}
+          />
+
+          <SelectField
+            label="Model"
+            name="model"
+            onChange={setSelectedModel}
+            options={modelOptions}
+            value={selectedModel}
+            filled={selectedModel !== modelOptions[0]}
+            hasError={missingField === "model"}
+          />
+
+          <SelectField
+            label="Part"
+            name="part"
+            options={partOptions}
+            hasError={missingField === "part"}
+          />
+
+          <SelectField
+            label="Engine Size"
+            name="engineSize"
+            onChange={setSelectedEngineSize}
+            options={engineSizeOptions}
+            value={selectedEngineSize}
+            filled={selectedEngineSize !== engineSizeOptions[0]}
+            hasError={missingField === "engineSize"}
+          />
+
+          <SelectField
+            label="Transmission"
+            name="transmission"
+            onChange={setSelectedTransmission}
+            options={transmissionOptions}
+            value={selectedTransmission}
+            filled={selectedTransmission !== transmissionOptions[0]}
+            hasError={missingField === "transmission"}
+          />
+
+          <TextField
+            label="Full Name"
+            name="fullName"
+            placeholder="John Smith"
+            hasError={missingField === "fullName"}
+          />
+
+          <TextField
+            label="Email"
+            name="email"
+            placeholder="john@example.com"
+            type="email"
+            hasError={missingField === "email"}
+          />
+
+          <TextField
+            label="Zip Code"
+            name="zipCode"
+            placeholder="12345"
+            hasError={missingField === "zipCode"}
+          />
+
+          <TextField
+            label="Phone"
+            name="phone"
+            placeholder="(123) 456-7890"
+            type="tel"
+            hasError={missingField === "phone"}
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={isSending}
+          className="mt-4 flex h-[52px] w-full items-center justify-center rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-sky-700 text-base font-black uppercase tracking-[0.08em] text-white shadow-[0_18px_42px_-18px_rgba(14,165,233,0.85)] transition-all duration-300 hover:-translate-y-1 hover:from-cyan-400 hover:via-blue-500 hover:to-sky-800 disabled:opacity-50"
         >
-          Find Your OEM Part
-        </h2>
+          {isSending ? "Sending..." : "Find My Part"}
+        </button>
+
+        {submitMessage && (
+          <div
+            className={cx(
+              "rounded-lg border px-3 py-2 text-center text-xs font-medium",
+              submitStatus === "success"
+                ? isDark
+                  ? "border-white/25 bg-white/15 text-white"
+                  : "border-green-300 bg-green-50 text-green-700"
+                : isDark
+                  ? "border-red-400/40 bg-red-500/15 text-red-100"
+                  : "border-red-300 bg-red-50 text-red-700"
+            )}
+          >
+            {submitMessage}
+          </div>
+        )}
 
         <p
           className={cx(
-            "mt-1.5 text-sm",
-            isDark ? "text-slate-400" : "text-slate-600"
+            "flex items-center justify-center gap-1.5 text-center text-[11px]",
+            isDark ? "text-white/75" : "text-slate-500"
           )}
         >
-          Request pricing, availability, and shipping details from our team.
+          <ShieldIcon />
+          Your information is secure.
         </p>
       </div>
-
-      <div className="grid gap-2.5 sm:grid-cols-2">
-        <SelectField label="Year" name="year" options={years} theme={theme} />
-        <SelectField label="Make" name="make" onChange={(make) => { setSelectedMake(make); setSelectedModel(make === "Select Make" ? "Select make first" : "Select Model"); }} options={makes} value={selectedMake} theme={theme} />
-        <SelectField label="Model" name="model" onChange={setSelectedModel} options={modelOptions} value={selectedModel} theme={theme} />
-        <SelectField label="Part" name="part" options={paramPart ? [paramPart, ...parts.filter((p) => p !== paramPart)] : parts} theme={theme} />
-        <SelectField label="Engine Size" name="engineSize" options={engineSizes} theme={theme} />
-        <SelectField label="Transmission" name="transmission" options={transmissions} theme={theme} />
-        <TextField label="Full Name" name="fullName" placeholder="John Smith" theme={theme} />
-        <TextField label="Email" name="email" placeholder="john@example.com" type="email" theme={theme} />
-        <TextField label="Zip Code" name="zipCode" placeholder="12345" theme={theme} />
-        <TextField label="Phone" name="phone" placeholder="(123) 456-7890" type="tel" theme={theme} />
-      </div>
-
-      <button
-        type="submit"
-        disabled={isSending}
-        className="mt-4 flex h-[52px] w-full items-center justify-center rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-sky-700 text-base font-black uppercase tracking-[0.08em] text-white shadow-[0_18px_42px_-18px_rgba(14,165,233,0.85)] transition-all duration-300 hover:-translate-y-1 hover:from-cyan-400 hover:via-blue-500 hover:to-sky-800 disabled:opacity-50"
-      >
-        {isSending ? "Sending..." : "Find My Part"}
-      </button>
-      {submitMessage && (
-        <div
-          className={cx(
-            "mt-5 rounded-xl border px-4 py-3 text-center text-sm font-medium",
-            submitStatus === "success"
-              ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-              : "border-red-500/20 bg-red-500/10 text-red-400"
-          )}
-        >
-          {submitMessage}
-        </div>
-      )}
     </form>
   );
 }
