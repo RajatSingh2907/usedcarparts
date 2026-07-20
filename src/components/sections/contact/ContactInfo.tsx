@@ -60,7 +60,7 @@ export default function ContactInfo() {
                   <MapPinned size={22} />
                 </span>
                 <div>
-                  <h3 className="text-xl font-bold text-secondary">Parts Central of Texas LLC</h3>
+                  <h3 className="text-xl font-bold text-secondary">Parts Central LLC</h3>
                   <p className="mt-3 text-sm leading-7 text-muted">
                     11011 Richmond Ave Houston, TX 77042, USA
                   </p>

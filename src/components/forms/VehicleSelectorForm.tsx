@@ -2,6 +2,8 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { ArrowRight, ChevronDown, Lock, Mail, MapPin, Phone, Search, User } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 type SubmitStatus = "idle" | "sending" | "success" | "error";
 type VinStatus = "idle" | "decoding" | "success" | "error";
@@ -892,20 +894,24 @@ function cx(...classes: Array<string | false | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
-function SelectField({ label, name, options, value, onChange, filled = true, hasError = false }: { label: string; name: string; options: string[]; value?: string; onChange?: (value: string) => void; filled?: boolean; hasError?: boolean; }) {
+function SelectField({ label, name, options, value, onChange, filled = true, hasError = false, isDark }: { label: string; name: string; options: string[]; value?: string; onChange?: (value: string) => void; filled?: boolean; hasError?: boolean; isDark: boolean; }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[12px] font-black uppercase tracking-[0.12em] text-slate-900 dark:text-white/85">{label}</span>
+      <span className={cx("mb-[7px] block text-[11px] font-black uppercase leading-none", isDark ? "text-[#d6e2f1]" : "text-[#40506a]")}>{label}</span>
       <div className="relative">
 
         <select
           className={cx(
-            "h-10 w-full appearance-none rounded-lg border bg-white px-3 pr-8 text-[13px] font-semibold outline-none transition-all duration-200 focus:ring-2",
+            "h-[34px] w-full appearance-none rounded-[7px] border px-[13px] pr-9 text-[12px] font-medium outline-none transition-all duration-200 focus:ring-2",
             hasError
-              ? "border-red-400 text-slate-900 ring-2 ring-red-200 focus:border-red-500 focus:ring-red-300"
+              ? "border-red-400 text-[#f8fafc] ring-2 ring-red-500/20 focus:border-red-400 focus:ring-red-500/30"
+              : isDark
+                ? filled
+                  ? "border-[#2c3e55] bg-[#101c2a] text-[#d7e3ef] focus:border-[#3b82f6] focus:ring-[#2563eb]/20"
+                  : "border-[#2c3e55] bg-[#101c2a] text-[#8d9aab] focus:border-[#3b82f6] focus:ring-[#2563eb]/20"
               : filled
-                ? "border-white/0 text-slate-900 shadow-sm focus:border-blue-400 focus:ring-blue-200"
-                : "border-white/0 text-slate-400 shadow-sm focus:border-blue-400 focus:ring-blue-200",
+                ? "border-[#d9e0ea] bg-white text-[#1e293b] focus:border-[#3b82f6] focus:ring-[#bfdbfe]"
+                : "border-[#d9e0ea] bg-white text-[#97a3b4] focus:border-[#3b82f6] focus:ring-[#bfdbfe]",
           )}
           name={name}
           onChange={(event) => onChange?.(event.target.value)}
@@ -914,9 +920,7 @@ function SelectField({ label, name, options, value, onChange, filled = true, has
         >
           {options.map((option, index) => (<option key={`${option}-${index}`}>{option}</option>))}
         </select>
-        <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
-          v
-        </span>
+        <ChevronDown className={cx("pointer-events-none absolute right-[11px] top-1/2 h-4 w-4 -translate-y-1/2", isDark ? "text-[#8fa3bb]" : "text-[#8492a6]")} />
       </div>
     </label>
   );
@@ -932,6 +936,8 @@ function TextField({
   type = "text",
   value,
   hasError = false,
+  icon: Icon,
+  isDark,
 }: {
   label: string;
   name: string;
@@ -941,40 +947,33 @@ function TextField({
   type?: string;
   value?: string;
   hasError?: boolean;
+  icon?: LucideIcon;
+  isDark: boolean;
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[12px] font-black uppercase tracking-[0.12em] text-slate-900 dark:text-white/85">{label}</span>
-      <input
-
-        className={cx(
-          "h-10 w-full rounded-lg border bg-white px-3 text-[13px] font-semibold text-slate-900 outline-none transition-all duration-200 placeholder:text-slate-400 focus:ring-2",
-          hasError
-            ? "border-red-400 ring-2 ring-red-200 focus:border-red-500 focus:ring-red-300"
-            : "border-white/0 shadow-sm focus:border-blue-400 focus:ring-blue-200",
-        )}
-        name={name}
-        onChange={(event) => onChange?.(event.target.value)}
-        placeholder={placeholder}
-        required={required}
-        type={type}
-        value={value}
-      />
+      <span className={cx("mb-[7px] block text-[11px] font-black uppercase leading-none", isDark ? "text-[#d6e2f1]" : "text-[#40506a]")}>{label}</span>
+      <div className="relative">
+        {Icon && <Icon className={cx("pointer-events-none absolute left-[11px] top-1/2 h-3.5 w-3.5 -translate-y-1/2", isDark ? "text-[#8fa3bb]" : "text-[#8b97a8]")} />}
+        <input
+          className={cx(
+            "h-[34px] w-full rounded-[7px] border text-[12px] font-medium outline-none transition-all duration-200 placeholder:text-[#8d9aab] focus:ring-2",
+            Icon ? "px-[34px] pr-[13px]" : "px-[13px]",
+            hasError
+              ? "border-red-400 ring-2 ring-red-500/20 focus:border-red-400 focus:ring-red-500/30"
+              : isDark
+                ? "border-[#2c3e55] bg-[#101c2a] text-[#d7e3ef] focus:border-[#3b82f6] focus:ring-[#2563eb]/20"
+                : "border-[#d9e0ea] bg-white text-[#1e293b] focus:border-[#3b82f6] focus:ring-[#bfdbfe]",
+          )}
+          name={name}
+          onChange={(event) => onChange?.(event.target.value)}
+          placeholder={placeholder}
+          required={required}
+          type={type}
+          value={value}
+        />
+      </div>
     </label>
-  );
-}
-
-function ShieldIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
-      <path
-        d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
 
@@ -1072,8 +1071,6 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
       const formDataAll = new FormData(event.currentTarget);
       const getValue = (key: FieldKey) => (formDataAll.get(key) ?? "").toString();
 
-      const vinVal = (getValue("vin") || "").trim();
-
       const yearVal = (getValue("year") || "").trim();
       const makeVal = (getValue("make") || "").trim();
       const modelVal = (getValue("model") || "").trim();
@@ -1143,62 +1140,93 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
       id={formId}
       onSubmit={handleSubmit}
       className={cx(
-        "w-full max-w-lg overflow-hidden rounded-[28px] border p-4 shadow-[0_25px_80px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-5",
+        "w-full max-w-[456px] overflow-hidden rounded-[14px] border px-[26px] pb-[20px] pt-[26px] shadow-[0_24px_65px_rgba(0,0,0,0.38)] backdrop-blur-xl sm:px-[27px] sm:pb-[20px] sm:pt-[26px]",
         isDark
-          ? "border-white/10 bg-slate-900/90 text-white"
-          : "border-slate-200 bg-white text-slate-900"
+          ? "border-[#23364d] bg-[#0d1b2a]/95 text-white"
+          : "border-[#e4e8ef] bg-white text-[#111827]"
       )}
     >
-     <h2
-  className={cx(
-    "text-center bg-gradient-to-r from-cyan-500 via-blue-500 to-sky-700 bg-clip-text text-2xl font-black tracking-tight text-transparent dark:from-cyan-300 dark:via-blue-400 dark:to-sky-500 sm:text-[1.65rem]",
-  )}
->
-  Find Your OEM Part
-</h2>
+      <div className="mb-[18px] flex items-start gap-[21px]">
+        <div
+          className={cx(
+            "flex h-[49px] w-[49px] shrink-0 items-center justify-center rounded-full border",
+            isDark
+              ? "border-[#2f87f5] bg-transparent text-[#5ea9ff]"
+              : "border-transparent bg-gradient-to-br from-[#13b8d8] to-[#2367e8] text-white"
+          )}
+        >
+          <Search className="h-[21px] w-[21px]" strokeWidth={2.2} />
+        </div>
 
-      <div className="space-y-3">
+        <div className="min-w-0 pt-[7px]">
+          <h2 className="text-[25px] font-black leading-[1.05] tracking-[-0.02em] text-[#f8fafc]">
+            <span className={isDark ? "text-white" : "text-[#111827]"}>Find Your </span>
+            <span className="text-[#3f99f5]">OEM Part</span>
+          </h2>
+          <p className={cx("mt-[5px] text-[12px] font-medium leading-none", isDark ? "text-[#9baabd]" : "text-[#687487]")}>
+            Provide your vehicle details to find the perfect fit.
+          </p>
+          <div className="mt-[14px] flex items-center gap-[6px]">
+            <span className="h-[3px] w-[54px] rounded-full bg-gradient-to-r from-[#18bdeb] to-[#2367e8]" />
+            {isDark && (
+              <>
+                <span className="h-[3px] w-[3px] rounded-full bg-[#2f87f5]/70" />
+                <span className="h-[3px] w-[3px] rounded-full bg-[#2f87f5]/70" />
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-[12px]">
         <div>
           <span
             className={cx(
-              "mb-1 block text-[10px] font-black uppercase tracking-[0.12em]",
-              isDark ? "text-white/85" : "text-slate-700"
+              "mb-[7px] block text-[11px] font-black uppercase leading-none",
+                isDark ? "text-[#d6e2f1]" : "text-[#40506a]"
             )}
           >
             VIN (Optional)
           </span>
 
-          <div className="flex gap-1.5">
-            <input
-              className={cx(
-                "h-10 w-full rounded-lg border px-3 text-[13px] font-semibold shadow-sm outline-none transition-all duration-200 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-300",
-                isDark
-                  ? "border-white/10 bg-white text-slate-900"
-                  : "border-slate-300 bg-white text-slate-900"
-              )}
-              name="vin"
-              onChange={(event) => {
-                const value = event.target.value.toUpperCase();
-                setVin(value);
+          <div className="flex gap-[7px]">
+            <div className="relative min-w-0 flex-1">
+              <input
+                className={cx(
+                  "h-[34px] w-full rounded-[7px] border px-[13px] text-[12px] font-medium outline-none transition-all duration-200 placeholder:text-[#8d9aab] focus:ring-2",
+                  isDark
+                    ? "border-[#2c3e55] bg-[#101c2a] pr-[32px] text-[#d7e3ef] focus:border-[#3b82f6] focus:ring-[#2563eb]/20"
+                    : "border-[#d9e0ea] bg-white text-[#1e293b] focus:border-[#3b82f6] focus:ring-[#bfdbfe]"
+                )}
+                name="vin"
+                onChange={(event) => {
+                  const value = event.target.value.toUpperCase();
+                  setVin(value);
 
-                if (vinStatus !== "idle") {
-                  setVinStatus("idle");
-                  setVinMessage("");
-                  setDecodedVehicleNote("");
-                }
-              }}
-              placeholder="VIN Number (Optional)"
-              type="text"
-              value={vin}
-            />
+                  if (vinStatus !== "idle") {
+                    setVinStatus("idle");
+                    setVinMessage("");
+                    setDecodedVehicleNote("");
+                  }
+                }}
+                placeholder="Enter VIN Number"
+                type="text"
+                value={vin}
+              />
+              {isDark && (
+                <span className="pointer-events-none absolute right-[13px] top-1/2 h-[12px] w-[11px] -translate-y-1/2 border-x border-[#8fa3bb]" />
+              )}
+            </div>
 
             <button
               type="button"
               onClick={handleVinDecode}
               disabled={isDecodingVin || !vin.trim()}
               className={cx(
-                "h-10 shrink-0 rounded-lg px-3.5 text-[11px] font-black uppercase tracking-[0.06em] text-white shadow-[0_18px_42px_-18px_rgba(14,165,233,0.85)] transition-all duration-300 hover:-translate-y-1 hover:from-cyan-400 hover:via-blue-500 hover:to-sky-800 disabled:cursor-not-allowed disabled:opacity-50",
-                "bg-gradient-to-r from-cyan-500 via-blue-500 to-sky-700"
+                "h-[34px] shrink-0 rounded-[7px] px-[15px] text-[10px] font-black uppercase leading-none tracking-[0.03em] transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50",
+                isDark
+                  ? "border border-[#2f87f5] bg-transparent text-[#3f99f5] hover:bg-[#163659]"
+                  : "border border-transparent bg-[#edf4ff] text-[#0b63ff] hover:bg-[#dfeeff]"
               )}
             >
               {isDecodingVin ? "Decoding..." : "Decode"}
@@ -1230,7 +1258,7 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
           )}
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-x-[15px] gap-y-[12px] sm:grid-cols-2">
           <SelectField
             label="Year"
             name="year"
@@ -1239,6 +1267,7 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
             value={selectedYear}
             filled={selectedYear !== years[0]}
             hasError={missingField === "year"}
+            isDark={isDark}
           />
 
           <SelectField
@@ -1249,6 +1278,7 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
             value={selectedMake}
             filled={selectedMake !== makes[0]}
             hasError={missingField === "make"}
+            isDark={isDark}
           />
 
           <SelectField
@@ -1259,6 +1289,7 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
             value={selectedModel}
             filled={selectedModel !== modelOptions[0]}
             hasError={missingField === "model"}
+            isDark={isDark}
           />
 
           <SelectField
@@ -1266,6 +1297,7 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
             name="part"
             options={partOptions}
             hasError={missingField === "part"}
+            isDark={isDark}
           />
 
           <SelectField
@@ -1276,6 +1308,7 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
             value={selectedEngineSize}
             filled={selectedEngineSize !== engineSizeOptions[0]}
             hasError={missingField === "engineSize"}
+            isDark={isDark}
           />
 
           <SelectField
@@ -1286,6 +1319,7 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
             value={selectedTransmission}
             filled={selectedTransmission !== transmissionOptions[0]}
             hasError={missingField === "transmission"}
+            isDark={isDark}
           />
 
           <TextField
@@ -1293,6 +1327,8 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
             name="fullName"
             placeholder="John Smith"
             hasError={missingField === "fullName"}
+            icon={User}
+            isDark={isDark}
           />
 
           <TextField
@@ -1301,6 +1337,8 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
             placeholder="john@example.com"
             type="email"
             hasError={missingField === "email"}
+            icon={Mail}
+            isDark={isDark}
           />
 
           <TextField
@@ -1308,6 +1346,8 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
             name="zipCode"
             placeholder="12345"
             hasError={missingField === "zipCode"}
+            icon={MapPin}
+            isDark={isDark}
           />
 
           <TextField
@@ -1316,15 +1356,18 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
             placeholder="(123) 456-7890"
             type="tel"
             hasError={missingField === "phone"}
+            icon={Phone}
+            isDark={isDark}
           />
         </div>
 
         <button
           type="submit"
           disabled={isSending}
-          className="mt-4 flex h-[52px] w-full items-center justify-center rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-sky-700 text-base font-black uppercase tracking-[0.08em] text-white shadow-[0_18px_42px_-18px_rgba(14,165,233,0.85)] transition-all duration-300 hover:-translate-y-1 hover:from-cyan-400 hover:via-blue-500 hover:to-sky-800 disabled:opacity-50"
+          className="mt-[5px] flex h-[43px] w-full items-center justify-center rounded-[7px] bg-gradient-to-r from-[#18bdeb] via-[#1d97ed] to-[#185ff5] text-[12px] font-black uppercase text-white shadow-[0_18px_42px_-18px_rgba(14,165,233,0.85)] transition-all duration-300 hover:-translate-y-0.5 hover:from-[#20c7f3] hover:via-[#238ff0] hover:to-[#1d63ff] disabled:opacity-50"
         >
-          {isSending ? "Sending..." : "Find My Part"}
+          <span className="flex-1 text-center">{isSending ? "Sending..." : "Find My Part"}</span>
+          {isDark ? <Search className="mr-[22px] h-4 w-4" strokeWidth={3} /> : <ArrowRight className="mr-[20px] h-5 w-5" strokeWidth={2.5} />}
         </button>
 
         {submitMessage && (
@@ -1346,11 +1389,11 @@ function VehicleFormInner({ theme, formId }: { theme: Theme; formId: string }) {
 
         <p
           className={cx(
-            "flex items-center justify-center gap-1.5 text-center text-[11px]",
-            isDark ? "text-white/75" : "text-slate-500"
+            "flex items-center justify-center gap-1 text-center text-[10px] leading-none",
+            isDark ? "text-[#9baabd]" : "text-[#687487]"
           )}
         >
-          <ShieldIcon />
+          <Lock className="h-3 w-3" />
           Your information is secure.
         </p>
       </div>

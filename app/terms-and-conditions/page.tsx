@@ -24,7 +24,7 @@ const sections = [
   {
     title: "Products And Fitment Accuracy",
     body: [
-      "We sell used OEM auto parts that may vary by mileage, condition, compatibility, and availability. Our team helps review fitment, but customers are responsible for providing accurate vehicle information and confirming compatibility before purchase.",
+      "We supply used OEM auto parts sourced from licensed automotive recyclers and suppliers. Parts are inspected prior to shipment. Customers are responsible for confirming compatibility using vehicle information such as VIN, make, model, and year before completing a purchase. Our support team is available to assist with compatibility verification.",
     ],
   },
   {
@@ -32,20 +32,27 @@ const sections = [
     bullets: [
       "Prices are listed in U.S. dollars and may change without notice.",
       "Orders must be paid in full before shipment unless otherwise stated in writing.",
-      "An invoice or quote may be provided for review before processing.",
-      "Additional verification may be requested before accepting or shipping an order.",
+      "Prices, availability, and specifications may change without notice.",
+      "Customers will receive order confirmation and payment details prior to shipment.",
     ],
   },
   {
     title: "Shipping And Delivery",
-    body: [
-      "Delivery estimates are provided in good faith and may vary because of carrier timing, freight scheduling, weather, location, or special handling requirements. Parts Central of Texas is not responsible for carrier delays outside our control.",
+    bullets: [
+      "Orders are typically processed within 1–3 business days after payment confirmation.",
+      "Estimated delivery time is generally 7–9 business days depending on location and availability.",
+      "Delivery timelines are estimates and not guaranteed.",
+      "Customers will be notified of significant shipping delays when applicable."
     ],
   },
   {
     title: "Returns, Refunds, And Warranty",
-    body: [
-      "Returns and refunds are handled according to our Refund/Return Policy and the terms listed on your order documents. Warranty support applies to eligible parts only and does not include labor, installation, diagnostics, vehicle damage, or loss of use.",
+    bullets: [  
+      "Engines and transmissions include a 90-day limited warranty from delivery.",
+      "Returns may be requested within 15 days of delivery, subject to authorization and applicable conditions.",
+      "Smaller parts may include a 30-day limited warranty depending on part type.",
+      "Extended warranty options may be available for select products.",
+      "Warranty applies only to the purchased part and does not include labor or installation costs."
     ],
   },
   {
