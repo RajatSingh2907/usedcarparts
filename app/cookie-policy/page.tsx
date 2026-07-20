@@ -41,27 +41,64 @@ const sections = [
     ],
   },
   {
-    title: "Pixels And Analytics",
+    title: "Pixels",
     body: [
-      "Pixels are small tracking technologies that can help measure online activity. We may also use analytics providers, such as Google Analytics, to understand traffic patterns, pages viewed, device details, and general location data.",
+      "Pixels are tiny graphics with unique identifiers that help track online activities. Unlike cookies, which are stored on your device, pixels are embedded invisibly in web pages or HTML-based emails. They enable insights into behavior but are controlled by third parties. Parts Central does not manage how third parties use these pixels.",
+    ],
+  },
+  {
+    title: "Google Analytics",
+    body: [
+      "We use Google Analytics to better understand how visitors interact with our website. Google may collect data such as:",
+      "Google aggregates this information and shares insights with us and other website operators, including demographics, interests, regions, and browsing devices. We may also use advanced Google Analytics features, including display advertising. These use first-party cookies (like Google Analytics) and third-party cookies (like the DoubleClick cookie) to optimize and deliver relevant ads.",
+    ],
+    bullets: [
+      "Entry and exit pages",
+      "Pages viewed and time spent on each",
+      "Browser version and operating system",
+      "IP address and geolocation",
     ],
   },
   {
     title: "Online Advertising",
     body: [
-      "Third-party advertising tools may use cookies or similar technologies to show relevant ads. You can manage many advertising preferences through your browser, device settings, or industry opt-out tools.",
+      "To learn more about interest-based advertising and the choices available to you, you can use the following resources:",
+      "You can also adjust your mobile device settings:",
+      "Note: Opting out does not stop all advertisements. It only means the ads you see may no longer be personalized based on your interests. We are not responsible for the effectiveness or availability of third-party opt-out tools.",
+    ],
+    bullets: [
+      "Visit the DAA resources: https://aboutads.info/choices",
+      "Visit the NAI resources: https://networkadvertising.org/choices",
+      "If you are in the EEA, UK, or Switzerland, visit: https://youronlinechoices.eu",
+      "iOS: Limit Ad Tracking",
+      "Android: Opt-Out of Interest-Based Ads",
+      "Download the AppChoices app: https://youradchoices.com/appchoices",
+    ],
+  },
+  {
+    title: "Customer Data & Traffic Patterns",
+    body: [
+      "When you contact us via phone, email, or letter, we may keep a record of the correspondence to address issues, resolve disputes, and improve service. If other users or third parties provide information about your activities on our site, we may also keep those records.",
+      "We also track customer traffic patterns during online sessions, including pages viewed, categories browsed, and in some cases, specific URLs. Your IP address may be used to diagnose server or software issues and to administer the site.",
+      "We may share aggregated, non-identifiable statistics (such as pages viewed or sales trends) with trusted third parties.",
     ],
   },
   {
     title: "Third-Party Cookies",
     body: [
-      "Some cookies may be placed by trusted third-party providers, including analytics, payment, security, or advertising partners. Their use of data is governed by their own policies.",
+      "Some cookies may be placed by trusted third-party services, such as analytics providers or payment processors, to support secure transactions and improve our website.",
     ],
   },
   {
     title: "Managing Your Cookie Preferences",
     body: [
-      "You can block or delete cookies through your browser settings. Some website features may not work as expected if certain cookies are disabled.",
+      "You can manage or disable cookies at any time through your browser settings. Please note: disabling certain cookies may affect how the website functions and may limit your shopping experience.",
+    ],
+  },
+  {
+    title: "Updates to This Policy",
+    body: [
+      "We may update this Cookie Policy periodically. Any changes will be posted here with an updated 'Last Updated' date.",
     ],
   },
   {

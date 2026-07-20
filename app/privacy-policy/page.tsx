@@ -31,9 +31,10 @@ const sections = [
     title: "How We Use Information",
     bullets: [
       "Process and deliver orders for used OEM auto parts.",
-      "Confirm fitment, send quotes, and communicate order updates.",
-      "Respond to customer service, warranty, shipping, and return questions.",
+      "Provide customer support.",
+      "Send order confirmations and updates.",
       "Improve website content, performance, security, and customer experience.",
+      "Prevent fraud and ensure security.",
       "Send promotions or updates when permitted or with your consent.",
     ],
   },
@@ -52,7 +53,7 @@ const sections = [
   {
     title: "Security Measures",
     body: [
-      "We use reasonable safeguards to protect customer information. Sensitive payment data is processed through secure third-party providers and encrypted checkout flows where available.",
+      "We use SSL encryption, secure servers, and trusted third-party providers to protect your personal information.",
     ],
   },
   {
@@ -64,7 +65,7 @@ const sections = [
   {
     title: "Children's Privacy",
     body: [
-      "This website is intended for users who are at least 18 years old. We do not knowingly collect personal information from children. If you believe a minor has submitted information, contact us.",
+      "This website is intended for users who are at least 18 or older. We do not knowingly collect personal information from children. If you believe a minor has submitted information, contact us.",
     ],
   },
   {
@@ -73,6 +74,12 @@ const sections = [
       "For privacy questions, email admin.tx@partscentral.us or call (888) 528-3657.",
     ],
   },
+  {
+    title : "Policy Updates",
+    body: [
+      "We may update this privacy policy occasionally. Changes will be posted on this page with the last updated date. We encourage you to review the policy periodically.",
+    ],  
+  }
 ];
 
 export default function PrivacyPolicyPage() {

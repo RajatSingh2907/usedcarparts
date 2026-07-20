@@ -10,42 +10,40 @@ export const metadata: Metadata = {
 
 const sections = [
   {
-    title: "Return And Refund Overview",
+    
+    title : "RETURN POLICY (15-Day Returns (Conditions Apply)).",
     body: [
-      "Returns and refunds are reviewed according to the part purchased, order documentation, warranty terms, and the information provided before checkout. Please contact support before returning any item.",
+      "You may request a return within 15 days of receiving your shipment, provided the item remains in its original condition. This return period is separate from warranty coverage. Approved refunds are issued to the original payment method used during purchase within 3–5 business days after the returned item is received and inspected. Shipping charges may be non-refundable unless the return is due to a defective or incorrectly supplied part.",
     ],
   },
   {
-    title: "Before You Order",
+    title: "Return & Cancellation Policy",
     body: [
-      "Used OEM parts must be matched carefully. Customers are responsible for providing accurate vehicle details, including year, make, model, trim, engine size, and VIN when available.",
+      "You can return or cancel your order by calling our customer service desk at (888) 528-3657. All returns and cancellations require prior authorization. Approved returns for non-defective items may be subject to a restocking fee of up to 30%. Defective or incorrectly supplied parts are eligible for replacement or refund without restocking fees",
     ],
   },
   {
-    title: "Return Eligibility",
-    bullets: [
-      "Return requests should be submitted promptly after delivery.",
-      "The part must match the condition required by the order or warranty terms.",
-      "The item should not be installed, altered, disassembled, or damaged after delivery unless support instructs otherwise.",
-      "Original packaging, labels, photos, and order information may be required for review.",
+    title: "Replacement Policy",
+    body: [
+      "If you receive a defective or incorrect part, you may request a replacement. Replacement eligibility and shipping responsibility will be communicated during the replacement authorization process. Replacement shipping is provided at no additional cost when the issue is due to a defective or incorrectly supplied part.",
     ],
   },
   {
-    title: "Damaged Or Incorrect Items",
+    title: "Terms",
     body: [
-      "If an item arrives damaged or appears incorrect, keep the packaging and take clear photos of the part, labels, and shipment condition. Contact us right away so we can review the carrier record and order details.",
+      "Returns and cancellations require prior authorization. Customers must contact customer service to obtain a Return Merchandise Authorization (RMA). Please call (888) 528-3657 Press 2 for Returns (Monday–Friday, 8 am – 5 pm EST) and reference your Order Number.",
     ],
   },
   {
-    title: "Warranty Support",
+    title: "Replacements",
     body: [
-      "Standard warranty coverage may apply for eligible parts and begins from delivery unless your invoice states otherwise. Warranty support applies to the part itself and does not cover labor, installation costs, vehicle downtime, or related repairs.",
+      "Replacement parts may require the return of the original part. Return instructions and shipping responsibilities will be communicated during the replacement process. Failure to return the original part when required may affect replacement eligibility. For assistance, contact customer support at (888) 528-3657 or email admin.tx@partscentral.us .",
     ],
   },
   {
-    title: "Refund Processing",
+    title: "Disclaimer",
     body: [
-      "Approved refunds are issued using the original payment method when possible. Timing depends on review, return transit, inspection, and payment processor timelines.",
+      "Some used auto parts may include wear components or accessories that are not covered under warranty. Customers may need to replace wear items before installation depending on part condition. Cosmetic aspects such as color may vary. Parts may require refinishing to match the customer's vehicle.",
     ],
   },
   {

@@ -168,7 +168,7 @@ function buildCustomerConfirmationHtml(data: InquiryData) {
         </div>
 
         <div style="background:#020617;padding:16px 24px;text-align:center;color:#94a3b8;font-size:12px;">
-          © ${new Date().getFullYear()} Parts Central of Texas LLC. All rights reserved.
+          © ${new Date().getFullYear()} Parts Central LLC. All rights reserved.
         </div>
       </div>
     </div>

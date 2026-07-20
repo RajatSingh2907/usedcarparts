@@ -24,7 +24,7 @@ const sections = [
   {
     title: "Freight, Core, And Lift Gate",
     body: [
-      "Large parts such as engines and transmissions may ship by freight. We do not require a core deposit unless your order documentation states otherwise.",
+      "Shipping may be handled by licensed freight carriers such as FedEx Freight, UPS Freight, or similar logistics providers depending on part size and destination.",
       "If a lift gate is needed for unloading, request it before checkout so our team can confirm the best delivery option.",
     ],
   },
@@ -43,10 +43,9 @@ const sections = [
   {
     title: "Secure Payment Options",
     bullets: [
-      "Transactions are processed through trusted payment providers.",
-      "Payment details are transmitted through secure checkout flows where available.",
+      "Payments are processed using 256-bit SSL encryption and industry-standard security protocols to protect your payment information during transmission.",
       "Major credit and debit card options may be accepted through certified payment gateways.",
-      "Additional verification may be required for customer protection and fraud prevention.",
+      "Additional verification may be required for customer protection such as 3D Secure authentication and fraud prevention.",
     ],
   },
   {

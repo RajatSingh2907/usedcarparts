@@ -106,7 +106,7 @@ export default function PolicyPage({
                   </a>
                 </div>
                 <div className="mt-6 border-t border-border pt-5 text-sm leading-7 text-muted">
-                  <p className="font-semibold text-secondary">Parts Central of Texas LLC</p>
+                  <p className="font-semibold text-secondary">Parts Central LLC</p>
                   <p className="mt-2">11011 Richmond Ave Houston, TX 77042, USA</p>
                 </div>
               </aside>
