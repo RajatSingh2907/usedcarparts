@@ -7,7 +7,7 @@ import {
 
 import Container from "@/components/ui/Container";
 import MagneticButton from "@/components/ui/MagneticButton";
-import VehicleSelectorForm from "@/components/forms/VehicleSelectorForm";
+import VehicleSelectorForm from "@/components/forms/vehicle-selector-form/components/VehicleSelectorForm";
 import MakeGrid from "@/components/sections/home/MakeGrid";
 
 type FeatureBlock = {

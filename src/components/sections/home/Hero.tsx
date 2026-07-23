@@ -1,6 +1,6 @@
 import Image from "next/image";
 import MagneticButton from "@/components/ui/MagneticButton";
-import VehicleSelectorForm from "@/components/forms/VehicleSelectorForm";
+import VehicleSelectorForm from "@/components/forms/vehicle-selector-form/components/VehicleSelectorForm";
 import Container from "@/components/ui/Container";
 
 const heading = "Premium Quality Used OEM Car Parts";
