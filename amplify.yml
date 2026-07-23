@@ -13,6 +13,7 @@ frontend:
         - printf "ADMIN_EMAIL=%s\n" "$ADMIN_EMAIL" >> .env.production
         - printf "SMTP_FROM=%s\n" "$SMTP_FROM" >> .env.production
         - printf "SMTP_TO=%s\n" "$SMTP_TO" >> .env.production
+        - printf "DECODETHIS_API_KEY=%s\n" "$DECODETHIS_API_KEY" >> .env.production
     build:
       commands:
         - npm run build
