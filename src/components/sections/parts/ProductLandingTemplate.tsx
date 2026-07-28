@@ -9,6 +9,7 @@ import Container from "@/components/ui/Container";
 import MagneticButton from "@/components/ui/MagneticButton";
 import VehicleSelectorForm from "@/components/forms/vehicle-selector-form/components/VehicleSelectorForm";
 import MakeGrid from "@/components/sections/home/MakeGrid";
+import type { BrandCategory } from "@/lib/brand-pages";
 
 type FeatureBlock = {
   title: string;
@@ -26,6 +27,7 @@ type ProductLandingTemplateProps = {
   sectionLead: string;
   features: FeatureBlock[];
   partLabel: string;
+  brandBasePath?: BrandCategory["basePath"];
   heroContentClassName?: string;
   heroFormClassName?: string;
   showBrandImages?: boolean;
@@ -60,6 +62,7 @@ export default function ProductLandingTemplate({
   sectionLead,
   features,
   partLabel,
+  brandBasePath = "/used-auto-parts",
   heroContentClassName = "",
   heroFormClassName = "",
   showBrandImages = false,
@@ -216,6 +219,7 @@ export default function ProductLandingTemplate({
       <MakeGrid
         partLabel={partLabel}
         showBrandImages={showBrandImages}
+        basePath={brandBasePath}
       />
 
       {/* FINAL CTA */}

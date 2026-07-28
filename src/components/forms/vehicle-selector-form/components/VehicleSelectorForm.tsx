@@ -30,6 +30,7 @@ const UNSET_PLACEHOLDERS = new Set([
   "Select Model",
   "Select Engine Size",
   "Select Transmission",
+  "Choose Part",
 ]);
 
 /** Order in which required fields are checked for the "please complete this field" error. */
@@ -46,11 +47,51 @@ const REQUIRED_FIELD_ORDER: readonly FieldKey[] = [
   "phone",
 ];
 
+const REQUIRED_FIELD_MESSAGES: Record<FieldKey, string> = {
+  vin: "Enter a VIN or fill the vehicle details manually.",
+  year: "Please choose the vehicle year.",
+  make: "Please choose the vehicle make.",
+  model: "Please choose the vehicle model.",
+  engineSize: "Please choose the engine size.",
+  transmission: "Please choose the transmission.",
+  part: "Please choose the part you need.",
+  fullName: "Please enter your full name.",
+  email: "Please enter your email address.",
+  zipCode: "Please enter your ZIP code.",
+  phone: "Please enter your phone number.",
+};
+
+const AUTO_FILL_HELPERS: Partial<Record<FieldKey, string>> = {
+  year: "Unable to identify year from this VIN. Please choose the accurate year.",
+  make: "Unable to identify make from this VIN. Please choose the accurate make.",
+  model: "Unable to identify model from this VIN. Please choose the accurate model.",
+  engineSize: "Unable to identify engine size from this VIN. Please choose the accurate engine size.",
+  transmission: "Unable to identify transmission from this VIN. Please choose the accurate transmission.",
+};
+
+const AUTO_FILL_FIELD_LABELS: Partial<Record<FieldKey, string>> = {
+  year: "year",
+  make: "make",
+  model: "model",
+  engineSize: "engine size",
+  transmission: "transmission",
+};
+
+function isUnsetValue(value: string): boolean {
+  return UNSET_PLACEHOLDERS.has(value.trim());
+}
+
+function hasUsableDecodedValue(value: string | undefined): boolean {
+  if (!value) return false;
+  const normalized = value.trim().toLowerCase();
+  return Boolean(normalized) && normalized !== "not applicable" && normalized !== "n/a" && normalized !== "not available";
+}
+
 /** Returns the first required field that's missing/unset, or null if the form is complete. */
 function getFirstMissingField(formData: FormData): FieldKey | null {
   for (const field of REQUIRED_FIELD_ORDER) {
     const value = (formData.get(field) ?? "").toString().trim();
-    if (UNSET_PLACEHOLDERS.has(value)) return field;
+    if (isUnsetValue(value)) return field;
   }
   return null;
 }
@@ -92,6 +133,8 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
   const [vinStatus, setVinStatus] = useState<VinStatus>("idle");
   const [vinMessage, setVinMessage] = useState("");
   const [decodedVehicleNote, setDecodedVehicleNote] = useState("");
+  const [autoFillMissingFields, setAutoFillMissingFields] = useState<FieldKey[]>([]);
+  const [needsManualTransmissionSelection, setNeedsManualTransmissionSelection] = useState(false);
 
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>("idle");
   const [submitMessage, setSubmitMessage] = useState("");
@@ -120,11 +163,56 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
 
   const isSending = submitStatus === "sending";
   const isDecodingVin = vinStatus === "decoding";
+  const missingFieldMessage = missingField ? REQUIRED_FIELD_MESSAGES[missingField] : "";
+  const hasMissingAutoFillFields = vinStatus === "success" && autoFillMissingFields.length > 0;
+  const needsTransmissionSelection =
+    vinStatus === "success" && (needsManualTransmissionSelection || isUnsetValue(selectedTransmission));
+  const vinSuccessMessage =
+    hasMissingAutoFillFields || needsTransmissionSelection
+      ? "Vehicle details found, but transmission was not identified. Please choose the accurate transmission from the dropdown."
+      : `Vehicle detected: ${decodedVehicleNote}`;
+
+  const clearMissingField = useCallback((field: FieldKey) => {
+    setMissingField((currentField) => (currentField === field ? null : currentField));
+    setAutoFillMissingFields((fields) => fields.filter((missingAutoField) => missingAutoField !== field));
+  }, []);
 
   const updateMake = useCallback((make: string) => {
+    clearMissingField("make");
     setSelectedMake(make);
     setSelectedModel(make === "Select Make" ? "Select make first" : "Select Model");
-  }, []);
+  }, [clearMissingField]);
+
+  const updateYear = useCallback((year: string) => {
+    clearMissingField("year");
+    setSelectedYear(year);
+  }, [clearMissingField]);
+
+  const updateModel = useCallback((model: string) => {
+    clearMissingField("model");
+    setSelectedModel(model);
+  }, [clearMissingField]);
+
+  const updateEngineSize = useCallback((engineSize: string) => {
+    clearMissingField("engineSize");
+    setSelectedEngineSize(engineSize);
+  }, [clearMissingField]);
+
+  const updateTransmission = useCallback((transmission: string) => {
+    clearMissingField("transmission");
+    setSelectedTransmission(transmission);
+  }, [clearMissingField]);
+
+  const getAutoFillHelperText = useCallback(
+    (field: FieldKey) => (autoFillMissingFields.includes(field) ? AUTO_FILL_HELPERS[field] : undefined),
+    [autoFillMissingFields],
+  );
+
+  const clearPartError = useCallback(() => clearMissingField("part"), [clearMissingField]);
+  const clearFullNameError = useCallback(() => clearMissingField("fullName"), [clearMissingField]);
+  const clearEmailError = useCallback(() => clearMissingField("email"), [clearMissingField]);
+  const clearZipCodeError = useCallback(() => clearMissingField("zipCode"), [clearMissingField]);
+  const clearPhoneError = useCallback(() => clearMissingField("phone"), [clearMissingField]);
 
   const handleVinDecode = useCallback(async () => {
     const normalizedVin = vin.trim().toUpperCase();
@@ -132,6 +220,8 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
     setVinStatus("decoding");
     setVinMessage("");
     setDecodedVehicleNote("");
+    setAutoFillMissingFields([]);
+    setNeedsManualTransmissionSelection(false);
 
     try {
       const response = await fetch(`${VIN_DECODE_ENDPOINT}?vin=${encodeURIComponent(normalizedVin)}`);
@@ -146,14 +236,43 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
 
       const decodedMake = normalizeDecodedMake(result.make);
       const decodedModelOptions = getModelOptionsForMake(decodedMake);
+      const decodedYear = YEARS.includes(result.year) ? result.year : "Select Year";
+      const canonicalMake = MAKES.includes(decodedMake) ? decodedMake : "Select Make";
+      const decodedModel = hasUsableDecodedValue(result.model) ? findModelMatch(decodedModelOptions, result.model) : "Select Model";
+      const decodedEngineSize = hasUsableDecodedValue(result.engineSize) ? findEngineSizeMatch(result.engineSize) : "Select Engine Size";
+      const decodedTransmission =
+        result.transmissionFound && hasUsableDecodedValue(result.transmission)
+          ? findTransmissionMatch(result.transmission)
+          : "Select Transmission";
+      const transmissionNeedsManualSelection =
+        !result.transmissionFound ||
+        !hasUsableDecodedValue(result.transmission) ||
+        isUnsetValue(decodedTransmission);
+      const missingAutoFields: FieldKey[] = [];
 
-      setSelectedYear(YEARS.includes(result.year) ? result.year : "Select Year");
-      setSelectedMake(MAKES.includes(decodedMake) ? decodedMake : "Select Make");
-      setSelectedModel(result.model ? findModelMatch(decodedModelOptions, result.model) : "Select Model");
-      setSelectedEngineSize(result.engineSize ? findEngineSizeMatch(result.engineSize) : "Select Engine Size");
-      setSelectedTransmission(result.transmission ? findTransmissionMatch(result.transmission) : "Select Transmission");
+      if (isUnsetValue(decodedYear)) missingAutoFields.push("year");
+      if (isUnsetValue(canonicalMake)) missingAutoFields.push("make");
+      if (isUnsetValue(decodedModel)) missingAutoFields.push("model");
+      if (isUnsetValue(decodedEngineSize)) missingAutoFields.push("engineSize");
+      if (transmissionNeedsManualSelection) missingAutoFields.push("transmission");
+
+      setSelectedYear(decodedYear);
+      setSelectedMake(canonicalMake);
+      setSelectedModel(decodedModel);
+      setSelectedEngineSize(decodedEngineSize);
+      setSelectedTransmission(decodedTransmission);
+      setAutoFillMissingFields(missingAutoFields);
+      setNeedsManualTransmissionSelection(transmissionNeedsManualSelection);
       setVinStatus("success");
-      setVinMessage("Vehicle details found. Please review them and choose the part you need.");
+      const missingLabels = missingAutoFields
+        .map((field) => AUTO_FILL_FIELD_LABELS[field])
+        .filter(Boolean)
+        .join(", ");
+      setVinMessage(
+        missingAutoFields.length === 0
+          ? "Vehicle details found. Please review them and choose the part you need."
+          : `Vehicle details found, but we could not identify ${missingLabels}. Please choose the accurate value from the dropdown.`,
+      );
       setDecodedVehicleNote([result.year, decodedMake, result.model, result.trim].filter(Boolean).join(" "));
     } catch {
       if (!isMountedRef.current) return;
@@ -169,6 +288,8 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
         setVinStatus("idle");
         setVinMessage("");
         setDecodedVehicleNote("");
+        setAutoFillMissingFields([]);
+        setNeedsManualTransmissionSelection(false);
       }
     },
     [vinStatus],
@@ -180,6 +301,8 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
     setVinStatus("idle");
     setVinMessage("");
     setDecodedVehicleNote("");
+    setAutoFillMissingFields([]);
+    setNeedsManualTransmissionSelection(false);
     setSelectedYear("Select Year");
     setSelectedMake("Select Make");
     setSelectedModel("Select make first");
@@ -200,7 +323,7 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
     if (missing) {
       setMissingField(missing);
       setSubmitStatus("idle");
-      setSubmitMessage("Please complete all required fields before submitting.");
+      setSubmitMessage("");
       return;
     }
 
@@ -327,7 +450,7 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
                     : "border-green-300 bg-green-50 text-green-700",
               )}
             >
-              {vinStatus === "success" ? `Vehicle detected: ${decodedVehicleNote}` : vinMessage}
+              {vinStatus === "success" ? vinSuccessMessage : vinMessage}
             </p>
           )}
         </div>
@@ -336,11 +459,13 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
           <SelectField
             label="Year"
             name="year"
-            onChange={setSelectedYear}
+            onChange={updateYear}
             options={YEARS}
             value={selectedYear}
             filled={selectedYear !== YEARS[0]}
             hasError={missingField === "year"}
+            errorMessage={missingField === "year" ? missingFieldMessage : undefined}
+            helperText={getAutoFillHelperText("year")}
             isDark={isDark}
           />
 
@@ -352,51 +477,122 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
             value={selectedMake}
             filled={selectedMake !== MAKES[0]}
             hasError={missingField === "make"}
+            errorMessage={missingField === "make" ? missingFieldMessage : undefined}
+            helperText={getAutoFillHelperText("make")}
             isDark={isDark}
           />
 
           <SelectField
             label="Model"
             name="model"
-            onChange={setSelectedModel}
+            onChange={updateModel}
             options={modelOptions}
             value={selectedModel}
             filled={selectedModel !== modelOptions[0]}
             hasError={missingField === "model"}
+            errorMessage={missingField === "model" ? missingFieldMessage : undefined}
+            helperText={getAutoFillHelperText("model")}
             isDark={isDark}
           />
 
-          <SelectField label="Part" name="part" options={partOptions} hasError={missingField === "part"} isDark={isDark} />
+          <SelectField
+            label="Part"
+            name="part"
+            options={partOptions}
+            onChange={clearPartError}
+            hasError={missingField === "part"}
+            errorMessage={missingField === "part" ? missingFieldMessage : undefined}
+            isDark={isDark}
+          />
 
           <SelectField
             label="Engine Size"
             name="engineSize"
-            onChange={setSelectedEngineSize}
+            onChange={updateEngineSize}
             options={engineSizeOptions}
             value={selectedEngineSize}
             filled={selectedEngineSize !== engineSizeOptions[0]}
             hasError={missingField === "engineSize"}
+            errorMessage={missingField === "engineSize" ? missingFieldMessage : undefined}
+            helperText={getAutoFillHelperText("engineSize")}
             isDark={isDark}
           />
 
           <SelectField
             label="Transmission"
             name="transmission"
-            onChange={setSelectedTransmission}
+            onChange={updateTransmission}
             options={transmissionOptions}
             value={selectedTransmission}
             filled={selectedTransmission !== transmissionOptions[0]}
             hasError={missingField === "transmission"}
+            errorMessage={missingField === "transmission" ? missingFieldMessage : undefined}
+            helperText={
+              getAutoFillHelperText("transmission") ??
+              (needsTransmissionSelection ? AUTO_FILL_HELPERS.transmission : undefined)
+            }
             isDark={isDark}
           />
 
-          <TextField label="Full Name" name="fullName" placeholder="John Smith" hasError={missingField === "fullName"} icon={User} isDark={isDark} />
+          {needsTransmissionSelection && (
+            <div
+              role="status"
+              className={cx(
+                "rounded-md border px-2.5 py-2 text-[11px] font-semibold leading-snug sm:col-span-2",
+                isDark
+                  ? "border-amber-300/30 bg-amber-300/10 text-amber-100"
+                  : "border-amber-200 bg-amber-50 text-amber-800",
+              )}
+            >
+              Transmission was not found from the VIN. Please choose the accurate transmission before submitting.
+            </div>
+          )}
 
-          <TextField label="Email" name="email" placeholder="john@example.com" type="email" hasError={missingField === "email"} icon={Mail} isDark={isDark} />
+          <TextField
+            label="Full Name"
+            name="fullName"
+            placeholder="John Smith"
+            onChange={clearFullNameError}
+            hasError={missingField === "fullName"}
+            errorMessage={missingField === "fullName" ? missingFieldMessage : undefined}
+            icon={User}
+            isDark={isDark}
+          />
 
-          <TextField label="Zip Code" name="zipCode" placeholder="12345" hasError={missingField === "zipCode"} icon={MapPin} isDark={isDark} />
+          <TextField
+            label="Email"
+            name="email"
+            placeholder="john@example.com"
+            type="email"
+            onChange={clearEmailError}
+            hasError={missingField === "email"}
+            errorMessage={missingField === "email" ? missingFieldMessage : undefined}
+            icon={Mail}
+            isDark={isDark}
+          />
 
-          <TextField label="Phone" name="phone" placeholder="(123) 456-7890" type="tel" hasError={missingField === "phone"} icon={Phone} isDark={isDark} />
+          <TextField
+            label="Zip Code"
+            name="zipCode"
+            placeholder="12345"
+            onChange={clearZipCodeError}
+            hasError={missingField === "zipCode"}
+            errorMessage={missingField === "zipCode" ? missingFieldMessage : undefined}
+            icon={MapPin}
+            isDark={isDark}
+          />
+
+          <TextField
+            label="Phone"
+            name="phone"
+            placeholder="(123) 456-7890"
+            type="tel"
+            onChange={clearPhoneError}
+            hasError={missingField === "phone"}
+            errorMessage={missingField === "phone" ? missingFieldMessage : undefined}
+            icon={Phone}
+            isDark={isDark}
+          />
         </div>
 
         <button
