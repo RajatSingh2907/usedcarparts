@@ -65,6 +65,8 @@ rgba(255,255,255,0)_100%
 
       partLabel="used auto parts"
 
+      brandBasePath="/used-auto-parts"
+
       showBrandImages
     />
   );

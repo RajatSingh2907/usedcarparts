@@ -66,6 +66,7 @@ export default function UsedEnginesPage() {
       sectionLead="Whether you are replacing a failed engine or planning a repair, Parts Central helps review available used OEM engine options, compatibility details, warranty terms, and delivery expectations."
       features={features}
       partLabel="used engines"
+      brandBasePath="/used-engines"
       showBrandImages
     />
   );

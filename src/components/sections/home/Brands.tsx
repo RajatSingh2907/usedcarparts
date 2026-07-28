@@ -3,31 +3,9 @@ import Link from "next/link";
 
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
+import { brands, type Brand } from "@/lib/brand-pages";
 
-const brands = [
-  { name: "Acura", file: "acura.png" },
-  { name: "Audi", file: "audi.png" },
-  { name: "BMW", file: "bmw.png" },
-  { name: "Buick", file: "buick.png" },
-  { name: "Cadillac", file: "cadillac.png" },
-  { name: "Chevrolet", file: "chevrolet.png" },
-  { name: "Chrysler", file: "chrysler.png" },
-  { name: "Dodge", file: "dodge.png" },
-  { name: "Ford", file: "ford.png" },
-  { name: "Honda", file: "honda.png" },
-  { name: "Hyundai", file: "hyundai.png" },
-  { name: "Jeep", file: "jeep.png" },
-  { name: "Kia", file: "kia.png" },
-  { name: "Lexus", file: "lexus.png" },
-  { name: "Mazda", file: "mazda.png" },
-  { name: "Mercedes", file: "mercedes.png" },
-  { name: "Nissan", file: "nissan.png" },
-  { name: "Subaru", file: "subaru.png" },
-  { name: "Toyota", file: "toyota.png" },
-  { name: "Volkswagen", file: "volkswagen.png" },
-];
-
-function MarqueeRow({ items, reverse = false }: { items: typeof brands; reverse?: boolean }) {
+function MarqueeRow({ items, reverse = false }: { items: readonly Brand[]; reverse?: boolean }) {
   const loopItems = [...items, ...items];
   return (
     <div className="relative overflow-hidden">
@@ -35,17 +13,21 @@ function MarqueeRow({ items, reverse = false }: { items: typeof brands; reverse?
         {loopItems.map((brand, index) => (
           <Link
             key={`${brand.name}-${index}`}
-            href={`/used-auto-parts?make=${encodeURIComponent(brand.name)}#vehicle-selector`}
+            href={`/used-auto-parts/${brand.slug}`}
             className="group mx-2 flex min-w-[180px] items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm shadow-slate-900/5 transition-all duration-300 hover:border-cyan-300/70 hover:bg-slate-50 dark:border-white/15 dark:bg-slate-900/85 dark:hover:border-cyan-300/60 dark:hover:bg-slate-800"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-white">
-              <Image
-                src={`/brands/${brand.file}`}
-                alt={`${brand.name} logo`}
-                width={30}
-                height={30}
-                className="h-8 w-8 object-contain"
-              />
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-white p-0.5 text-[10px] font-black text-cyan-700 shadow-sm ring-1 ring-slate-300">
+              {brand.logo ? (
+                <Image
+                  src={`/brands/${brand.logo}`}
+                  alt={`${brand.name} logo`}
+                  width={40}
+                  height={40}
+                  className="h-10 w-10 object-contain drop-shadow-[0_1px_2px_rgba(15,23,42,0.45)]"
+                />
+              ) : (
+                brand.name.slice(0, 3).toUpperCase()
+              )}
             </div>
             <p className="text-sm font-semibold text-slate-900 dark:text-white">{brand.name}</p>
           </Link>

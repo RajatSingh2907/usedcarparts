@@ -3,36 +3,15 @@ import Link from "next/link";
 
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
-
-const brands = [
-  { name: "Acura", file: "acura.png" },
-  { name: "Audi", file: "audi.png" },
-  { name: "BMW", file: "bmw.png" },
-  { name: "Buick", file: "buick.png" },
-  { name: "Cadillac", file: "cadillac.png" },
-  { name: "Chevrolet", file: "chevrolet.png" },
-  { name: "Chrysler", file: "chrysler.png" },
-  { name: "Dodge", file: "dodge.png" },
-  { name: "Ford", file: "ford.png" },
-  { name: "Honda", file: "honda.png" },
-  { name: "Hyundai", file: "hyundai.png" },
-  { name: "Jeep", file: "jeep.png" },
-  { name: "Kia", file: "kia.png" },
-  { name: "Lexus", file: "lexus.png" },
-  { name: "Mazda", file: "mazda.png" },
-  { name: "Mercedes", file: "mercedes.png" },
-  { name: "Nissan", file: "nissan.png" },
-  { name: "Subaru", file: "subaru.png" },
-  { name: "Toyota", file: "toyota.png" },
-  { name: "Volkswagen", file: "volkswagen.png" },
-];
+import { brands, type BrandCategory } from "@/lib/brand-pages";
 
 type MakeGridProps = {
   partLabel?: string;
   showBrandImages?: boolean;
+  basePath?: BrandCategory["basePath"];
 };
 
-export default function MakeGrid({ partLabel = "parts", showBrandImages = false }: MakeGridProps) {
+export default function MakeGrid({ partLabel = "parts", showBrandImages = false, basePath = "/used-auto-parts" }: MakeGridProps) {
   return (
     <section className="bg-white py-16 dark:bg-slate-950 sm:py-20">
       <Container>
@@ -50,21 +29,25 @@ export default function MakeGrid({ partLabel = "parts", showBrandImages = false 
           {brands.map((brand, index) => (
             <Reveal key={brand.name} delay={index * 0.02}>
               <Link
-                href={`/used-auto-parts?make=${encodeURIComponent(brand.name)}#vehicle-selector`}
+                href={`${basePath}/${brand.slug}`}
                 className={[
                   "group flex rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-white hover:text-primary hover:shadow-lg dark:border-white/10 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-300/30 dark:hover:bg-slate-800 dark:hover:text-cyan-300",
                   showBrandImages ? "h-20 items-center gap-3" : "h-14 items-center justify-center text-center",
                 ].join(" ")}
               >
                 {showBrandImages && (
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200/80">
-                    <Image
-                      src={`/brands/${brand.file}`}
-                      alt={`${brand.name} logo`}
-                      width={36}
-                      height={36}
-                      className="h-9 w-9 object-contain"
-                    />
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-0.5 text-xs font-black text-cyan-700 shadow-sm ring-1 ring-slate-300 dark:ring-slate-200">
+                    {brand.logo ? (
+                      <Image
+                        src={`/brands/${brand.logo}`}
+                        alt={`${brand.name} logo`}
+                        width={44}
+                        height={44}
+                        className="h-[44px] w-[44px] object-contain drop-shadow-[0_1px_2px_rgba(15,23,42,0.45)]"
+                      />
+                    ) : (
+                      brand.name.slice(0, 3).toUpperCase()
+                    )}
                   </span>
                 )}
                 <span className={showBrandImages ? "min-w-0 truncate" : undefined}>{brand.name}</span>

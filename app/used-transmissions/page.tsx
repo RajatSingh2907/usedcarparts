@@ -67,6 +67,8 @@ eyebrow="Used OEM Transmissions"
 
   partLabel="used transmissions"
 
+  brandBasePath="/used-transmissions"
+
 showBrandImages />
 );
 }
