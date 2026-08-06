@@ -4,24 +4,24 @@ import SectionHeading from "@/components/ui/SectionHeading";
 
 const milestones = [
   {
-    year: "2010",
-    title: "Local Parts Experience",
-    description: "Built on hands-on experience helping customers find practical replacement parts.",
+    year: "Quality",
+    title: "Reliable Parts",
+    description: "Quality used auto parts sourced from trusted suppliers.",
   },
   {
-    year: "2015",
-    title: "Expanded Customer Reach",
-    description: "Started supporting more drivers and repair needs beyond the local market.",
+    year: "Trust",
+    title: "Verified Network",
+    description: "Working with reliable suppliers to provide dependable parts.",
   },
   {
-    year: "2018",
-    title: "Supplier Network Growth",
-    description: "Strengthened sourcing relationships for used engines, transmissions, and OEM components.",
+    year: "Support",
+    title: "Customer First",
+    description: "Helping customers find the right part with confidence.",
   },
   {
-    year: "2026",
-    title: "Parts Central of Texas",
-    description: "Continuing to serve customers with verified parts, clear quotes, and nationwide support.",
+    year: "Service",
+    title: "Nationwide Coverage",
+    description: "Delivering trusted used auto parts across the United States.",
   },
 ];
 
@@ -31,7 +31,7 @@ export default function AboutJourney() {
       <Container>
         <Reveal>
           <SectionHeading
-            eyebrow="Our Journey"
+            eyebrow="Our Approach"
             title="Built around trust, quality, and practical support"
             description="Our work is simple at its core: help customers find the right part, understand the details, and get back on the road with confidence."
             align="center"

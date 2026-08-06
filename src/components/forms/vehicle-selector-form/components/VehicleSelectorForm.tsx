@@ -2,8 +2,9 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, Lock, Mail, MapPin, Phone, Search, User } from "lucide-react";
+import { AlertTriangle, ArrowRight, Lock, Mail, MapPin, Phone, Search, User } from "lucide-react";
 
 import { ENGINE_SIZES, FALLBACK_MODELS, MAKES, MODELS_BY_MAKE, PARTS, TRANSMISSIONS, YEARS } from "../lib/vehicle-data";
 import {
@@ -594,6 +595,22 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
             isDark={isDark}
           />
         </div>
+
+        {/* <div
+          role="note"
+          className={cx(
+            "mt-4 flex gap-2.5 rounded-lg border px-3 py-2.5 text-left text-[11px] leading-4",
+            isDark
+              ? "border-amber-300/25 bg-amber-300/10 text-amber-50"
+              : "border-amber-200 bg-amber-50 text-amber-950",
+          )}
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
+          <p>
+            <span className="font-bold">Before purchase:</span> approved returns or cancellations for non-defective parts may be subject to a restocking fee of up to 30%.{" "}
+            <Link href="/refund-policy" className="font-bold underline underline-offset-2 hover:text-primary">Review the refund policy</Link>
+          </p>
+        </div> */}
 
         <button
           type="submit"

@@ -126,6 +126,7 @@ export default function Footer() {
             <Link href="/privacy-policy" className="transition-colors duration-200 hover:text-slate-900 dark:hover:text-slate-300">Privacy</Link>
             <Link href="/terms-and-conditions" className="transition-colors duration-200 hover:text-slate-900 dark:hover:text-slate-300">Terms</Link>
             <Link href="/cookie-policy" className="transition-colors duration-200 hover:text-slate-900 dark:hover:text-slate-300">Cookies</Link>
+            <Link href="/cookie-policy" className="font-medium transition-colors duration-200 hover:text-slate-900 dark:hover:text-slate-300">Do Not Sell My Info</Link>
           </div>
         </div>
       </Container>

@@ -6,6 +6,10 @@ import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import FloatingCallButton from "@/components/layout/FloatingCallButton";
 import Footer from "@/components/layout/Footer";
+import CookieConsentBanner from "@/components/cookie-consent/CookieConsentBanner";
+import CookiePreferencesModal from "@/components/cookie-consent/CookiePreferencesModal";
+import { CookieConsentProvider } from "@/components/cookie-consent/CookieConsentProvider";
+import ConsentGatedTracking from "@/components/cookie-consent/ConsentGatedTracking";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -48,17 +52,6 @@ export default function RootLayout({
     <html lang="en" className={`${manrope.variable} ${sora.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <Script
-          id="google-tag-manager"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-N4TTZNVW');`,
-          }}
-        />
-        <Script
           id="theme-init"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
@@ -79,19 +72,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-N4TTZNVW"
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-            title="Google Tag Manager"
-          />
-        </noscript>
-        <Navbar />
-        <FloatingCallButton />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <CookieConsentProvider>
+          <ConsentGatedTracking />
+          <Navbar />
+          <FloatingCallButton />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <CookieConsentBanner />
+          <CookiePreferencesModal />
+        </CookieConsentProvider>
       </body>
     </html>
   );
