@@ -40,7 +40,7 @@ const sections = [
     title: "Shipping And Delivery",
     bullets: [
       "Orders are typically processed within 1–3 business days after payment confirmation.",
-      "Estimated delivery time is generally 7–9 business days depending on location and availability.",
+      "Estimated delivery time is generally 7–8 business days depending on location and availability.",
       "Delivery timelines are estimates and not guaranteed.",
       "Customers will be notified of significant shipping delays when applicable."
     ],
