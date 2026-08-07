@@ -1,11 +1,89 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
 import { useCookieConsent } from "./CookieConsentProvider";
 
 export default function CookieConsentBanner() {
   const { isReady, hasResponded, acceptAll, rejectNonEssential, openPreferences } = useCookieConsent();
-  if (!isReady || hasResponded) return null;
-  return <section role="region" aria-label="Cookie consent" className="fixed inset-x-0 bottom-0 z-[60] p-3 sm:p-5"><div className="container-shell"><div className="animate-rise rounded-2xl border border-border bg-white p-4 shadow-2xl dark:border-border-dark dark:bg-slate-900 sm:p-5"><div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div className="max-w-3xl"><h2 className="font-display text-lg font-bold text-secondary">Your privacy matters</h2><p className="mt-1 text-sm leading-6 text-muted">We use necessary cookies to keep this site working and optional cookies to measure performance and deliver relevant marketing. Read our <Link href="/cookie-policy" className="font-semibold text-primary underline underline-offset-2 hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Cookie Policy</Link>.</p></div><div className="grid gap-2 sm:grid-cols-3 lg:flex"><Button variant="outline" size="sm" onClick={openPreferences}>Manage preferences</Button><Button variant="secondary" size="sm" onClick={rejectNonEssential}>Reject non-essential</Button><Button size="sm" onClick={acceptAll}>Accept all</Button></div></div></div></div></section>;
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    if (!isReady || hasResponded) return;
+
+    const showWhenNearPageEnd = () => {
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollProgress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 1;
+
+      if (scrollProgress >= 0.9) setIsVisible(true);
+    };
+
+    showWhenNearPageEnd();
+    window.addEventListener("scroll", showWhenNearPageEnd, { passive: true });
+    window.addEventListener("resize", showWhenNearPageEnd);
+
+    return () => {
+      window.removeEventListener("scroll", showWhenNearPageEnd);
+      window.removeEventListener("resize", showWhenNearPageEnd);
+    };
+  }, [hasResponded, isReady]);
+
+  if (!isReady || hasResponded || !isVisible) return null;
+
+  return (
+    <section role="region" aria-label="Cookie consent" className="fixed bottom-3 right-3 z-[60] w-[calc(100%-1.5rem)] sm:bottom-5 sm:right-5 sm:w-80">
+    <motion.div
+  initial={{ opacity: 0, y: 20, scale: 0.96 }}
+  animate={{ opacity: 1, y: 0, scale: 1 }}
+  transition={{ duration: 0.35 }}
+  className="fixed bottom-3 right-4 z-50 w-[360px] rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
+>
+  <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-600">
+    Cookie Settings
+  </p>
+
+  <h3 className="text-2xl font-bold text-slate-900">
+    Your privacy matters
+  </h3>
+
+  <p className="mt-2 text-sm leading-6 text-slate-600">
+    We use essential and optional cookies to improve your experience,
+    analyze traffic, and personalize content.
+    <Link
+      href="/cookie-policy"
+      className="ml-1 font-medium text-sky-600 hover:underline"
+    >
+      Cookie Policy
+    </Link>
+  </p>
+
+  <div className="mt-5 flex gap-2">
+    <Button
+      variant="outline"
+      onClick={rejectNonEssential}
+      className="flex-1"
+    >
+      Reject
+    </Button>
+
+    <Button
+      variant="outline"
+      onClick={openPreferences}
+      className="flex-1"
+    >
+      Manage
+    </Button>
+
+    <Button
+      onClick={acceptAll}
+      className="flex-1 bg-gradient-to-r from-sky-500 to-blue-600 text-white"
+    >
+      Accept
+    </Button>
+  </div>
+</motion.div>
+    </section>
+  );
 }
