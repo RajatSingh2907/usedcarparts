@@ -38,7 +38,7 @@ export default function Hero() {
 
   return (
     <section
-      className="relative overflow-hidden bg-slate-50 dark:bg-slate-950"
+      className="relative min-h-[1850px] overflow-hidden bg-slate-50 dark:bg-slate-950 sm:min-h-[1530px] lg:min-h-0"
     >
       {/* Background Image */}
       <div className="absolute inset-0">
@@ -46,7 +46,7 @@ export default function Hero() {
           src="/optimized/hero-home.webp"
           alt="OEM Used Auto Parts"
           fill
-          priority
+          preload
           sizes="100vw"
           quality={72}
           className="object-cover opacity-95 dark:opacity-85"
