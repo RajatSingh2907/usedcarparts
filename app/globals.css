@@ -159,6 +159,17 @@ a {
   animation: premium-float 6s ease-in-out infinite;
 }
 
+.animate-cookie-consent {
+  animation: cookie-consent-in 350ms ease-out both;
+}
+
+/* Keep the full page and its visual design intact while avoiding layout work
+   for homepage content that is far below the first viewport. */
+.deferred-page-content {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 11000px;
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -182,6 +193,18 @@ a {
   }
 }
 
+@keyframes cookie-consent-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -190,7 +213,8 @@ a {
   .animate-rise,
   .animate-rise-delay-1,
   .animate-rise-delay-2,
-  .animate-premium-float {
+  .animate-premium-float,
+  .animate-cookie-consent {
     animation: none;
   }
 }

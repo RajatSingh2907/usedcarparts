@@ -7,7 +7,6 @@ import Navbar from "@/components/layout/Navbar";
 import FloatingCallButton from "@/components/layout/FloatingCallButton";
 import Footer from "@/components/layout/Footer";
 import CookieConsentBanner from "@/components/cookie-consent/CookieConsentBanner";
-import CookiePreferencesModal from "@/components/cookie-consent/CookiePreferencesModal";
 import { CookieConsentProvider } from "@/components/cookie-consent/CookieConsentProvider";
 import ConsentGatedTracking from "@/components/cookie-consent/ConsentGatedTracking";
 
@@ -79,7 +78,6 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <Footer />
           <CookieConsentBanner />
-          <CookiePreferencesModal />
         </CookieConsentProvider>
       </body>
     </html>

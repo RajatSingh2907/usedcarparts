@@ -2,9 +2,8 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowRight, Lock, Mail, MapPin, Phone, Search, User } from "lucide-react";
+import { ArrowRight, Lock, Mail, MapPin, Phone, Search, User } from "lucide-react";
 
 import { ENGINE_SIZES, FALLBACK_MODELS, MAKES, MODELS_BY_MAKE, PARTS, TRANSMISSIONS, YEARS } from "../lib/vehicle-data";
 import {
