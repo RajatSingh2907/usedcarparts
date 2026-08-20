@@ -1,4 +1,3 @@
-import Image from "next/image";
 import MagneticButton from "@/components/ui/MagneticButton";
 import VehicleSelectorForm from "@/components/forms/vehicle-selector-form/components/VehicleSelectorForm";
 import Container from "@/components/ui/Container";
@@ -41,17 +40,11 @@ export default function Hero() {
       className="relative min-h-[1850px] overflow-hidden bg-slate-50 dark:bg-slate-950 sm:min-h-[1530px] lg:min-h-0"
     >
       {/* Background Image */}
-      <div className="absolute inset-0">
-        <Image
-          src="/optimized/hero-home.webp"
-          alt="OEM Used Auto Parts"
-          fill
-          preload
-          sizes="100vw"
-          quality={72}
-          className="object-cover opacity-95 dark:opacity-85"
-        />
-      </div>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-cover bg-center opacity-95 dark:opacity-85"
+        style={{ backgroundImage: 'url("/optimized/hero-home.webp")' }}
+      />
 
       {/* Overlay */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/78 via-slate-950/48 to-slate-950/8 dark:from-slate-950/82 dark:via-slate-950/52 dark:to-slate-950/12" />

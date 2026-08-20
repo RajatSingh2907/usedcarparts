@@ -368,7 +368,6 @@ function VehicleFormInner({ theme, formId }: VehicleFormInnerProps) {
       noValidate
       className={cx(
         "w-full max-w-[456px] overflow-hidden rounded-[14px] border px-[26px] pb-[20px] pt-[26px] shadow-[0_24px_65px_rgba(0,0,0,0.38)] backdrop-blur-xl sm:px-[27px] sm:pb-[20px] sm:pt-[26px]",
-        FORM_HEIGHT_RESERVATION,
         isDark ? "border-[#23364d] bg-[#0d1b2a]/95 text-white" : "border-[#e4e8ef] bg-white text-[#111827]",
       )}
     >
