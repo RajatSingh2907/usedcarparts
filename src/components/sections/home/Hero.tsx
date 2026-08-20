@@ -1,6 +1,6 @@
 import Image from "next/image";
 import MagneticButton from "@/components/ui/MagneticButton";
-import VehicleSelectorForm from "@/components/forms/vehicle-selector-form/components/VehicleSelectorForm";
+import DeferredVehicleSelectorForm from "@/components/forms/vehicle-selector-form/components/DeferredVehicleSelectorForm";
 import Container from "@/components/ui/Container";
 
 const heading = "Premium Quality Used OEM Car Parts";
@@ -131,7 +131,7 @@ export default function Hero() {
             <div className="absolute inset-0 rounded-[32px] bg-cyan-500/20 blur-3xl" />
 
             <div className="relative mx-auto max-w-lg">
-              <VehicleSelectorForm theme="dark" />
+              <DeferredVehicleSelectorForm theme="dark" />
             </div>
           </div>
 
