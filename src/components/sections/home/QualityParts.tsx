@@ -211,7 +211,7 @@ export default function QualityParts() {
                       <div className="absolute bottom-5 left-1/2 h-6 w-[70%] -translate-x-1/2 rounded-full bg-black/70 blur-2xl transition-all duration-700 group-hover:w-[78%] group-hover:bg-cyan-950/70" />
 
                       {/* IMAGE */}
-                      <div className="animate-premium-float relative h-full transition-transform duration-700 group-hover:scale-105">
+                      <div className="relative h-full transition-transform duration-700 group-hover:scale-105">
                         <Image
                           src={part.image}
                           alt={part.title}

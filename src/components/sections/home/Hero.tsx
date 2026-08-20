@@ -1,3 +1,4 @@
+import Image from "next/image";
 import MagneticButton from "@/components/ui/MagneticButton";
 import VehicleSelectorForm from "@/components/forms/vehicle-selector-form/components/VehicleSelectorForm";
 import Container from "@/components/ui/Container";
@@ -39,11 +40,18 @@ export default function Hero() {
     <section
       className="relative min-h-[1850px] overflow-hidden bg-slate-50 dark:bg-slate-950 sm:min-h-[1530px] lg:min-h-0"
     >
-      {/* Background Image */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-cover bg-center opacity-95 dark:opacity-85"
-        style={{ backgroundImage: 'url("/optimized/hero-home.webp")' }}
+      {/* Keep the LCP image in the document preload scanner. A CSS background
+          is discovered later and was adding roughly a full network round trip. */}
+      <Image
+        src="/optimized/hero-home.webp"
+        alt=""
+        fill
+        priority
+        fetchPriority="high"
+        decoding="sync"
+        quality={70}
+        sizes="100vw"
+        className="object-cover object-center opacity-95 dark:opacity-85"
       />
 
       {/* Overlay */}

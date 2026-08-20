@@ -101,6 +101,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={false}
                   onClick={onClose}
                   className={[
                     "flex items-center gap-3 rounded-xl px-4 py-3.5 text-base font-medium transition-all duration-200",
@@ -133,6 +134,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
           </a>
           <Link
             href="/contact"
+            prefetch={false}
             onClick={onClose}
             className="flex h-11 w-full items-center justify-center rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 transition-all duration-200 hover:bg-slate-100 hover:text-slate-950 dark:border-white/12 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
           >

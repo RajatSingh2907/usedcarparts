@@ -1,8 +1,3 @@
-"use client";
-
-import Link from "next/link";
-import { useRef } from "react";
-
 type MagneticButtonProps = {
   href: string;
   label: string;
@@ -15,22 +10,6 @@ function cx(...classes: Array<string | undefined>) {
 }
 
 export default function MagneticButton({ href, label, variant = "primary", className }: MagneticButtonProps) {
-  const inner = useRef<HTMLSpanElement | null>(null);
-
-  const onMove = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const el = event.currentTarget;
-    const bounds = el.getBoundingClientRect();
-    const dx = event.clientX - (bounds.left + bounds.width / 2);
-    const dy = event.clientY - (bounds.top + bounds.height / 2);
-    el.style.transform = `translate(${dx * 0.1}px, ${dy * 0.1}px)`;
-    if (inner.current) inner.current.style.transform = `translate(${dx * 0.14}px, ${dy * 0.14}px)`;
-  };
-
-  const onLeave = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.currentTarget.style.transform = "";
-    if (inner.current) inner.current.style.transform = "";
-  };
-
   const classes = cx(
     variant === "primary"
       ? "inline-flex h-14 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-sky-700 px-9 text-base font-semibold uppercase tracking-[0.08em] text-white shadow-[0_18px_36px_-14px_rgba(14,165,233,0.68)] ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:from-cyan-400 hover:via-blue-500 hover:to-sky-800 hover:shadow-[0_22px_44px_-16px_rgba(14,165,233,0.78)] active:scale-[0.98]"
@@ -39,10 +18,10 @@ export default function MagneticButton({ href, label, variant = "primary", class
   );
 
   return (
-    <Link href={href} onMouseMove={onMove} onMouseLeave={onLeave} className={classes}>
-      <span ref={inner} className={variant === "primary" ? "text-white" : undefined}>
+    <a href={href} className={classes}>
+      <span className={variant === "primary" ? "text-white" : undefined}>
         {label}
       </span>
-    </Link>
+    </a>
   );
 }
