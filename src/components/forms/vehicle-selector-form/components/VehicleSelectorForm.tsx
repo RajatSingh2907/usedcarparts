@@ -2,9 +2,8 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowRight, Lock, Mail, MapPin, Phone, Search, User } from "lucide-react";
+import { ArrowRight, Lock, Mail, MapPin, Phone, Search, User } from "lucide-react";
 
 import { ENGINE_SIZES, FALLBACK_MODELS, MAKES, MODELS_BY_MAKE, PARTS, TRANSMISSIONS, YEARS } from "../lib/vehicle-data";
 import {
@@ -21,6 +20,12 @@ import type { DecodedVinResponse, FieldKey, InquiryResponse, SubmitStatus, Theme
 
 const VIN_DECODE_ENDPOINT = "/api/vin-decode";
 const INQUIRY_ENDPOINT = "/api/inquiry";
+
+// These reserve the maximum form footprint before hydration. At the mobile
+// breakpoint the fields are a single column; from `sm` upward they are two
+// columns. The larger reservation also accommodates inline VIN, validation,
+// and submission messages so they cannot move following content.
+const FORM_HEIGHT_RESERVATION = "min-h-[1180px] sm:min-h-[820px]";
 
 /** Placeholder values that mean "the user hasn't picked anything yet" for select fields. */
 const UNSET_PLACEHOLDERS = new Set([
@@ -654,11 +659,20 @@ interface VehicleSelectorFormProps {
   formId?: string;
 }
 
+function VehicleSelectorFormFallback() {
+  return (
+    <div
+      aria-hidden="true"
+      className={`w-full max-w-[456px] overflow-hidden rounded-[14px] border border-[#23364d] bg-[#0d1b2a]/95 px-[26px] pb-[20px] pt-[26px] shadow-[0_24px_65px_rgba(0,0,0,0.38)] backdrop-blur-xl sm:px-[27px] sm:pb-[20px] sm:pt-[26px] ${FORM_HEIGHT_RESERVATION}`}
+    />
+  );
+}
+
 export default function VehicleSelectorForm({ theme, formId = "vehicle-selector-form" }: VehicleSelectorFormProps) {
   const selectedTheme = useSelectedTheme(theme ?? "light");
 
   return (
-    <Suspense fallback={<div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">Loading form...</div>}>
+    <Suspense fallback={<VehicleSelectorFormFallback />}>
       <VehicleFormInner theme={selectedTheme} formId={formId} />
     </Suspense>
   );

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import MagneticButton from "@/components/ui/MagneticButton";
-import VehicleSelectorForm from "@/components/forms/vehicle-selector-form/components/VehicleSelectorForm";
+import DeferredVehicleSelectorForm from "@/components/forms/vehicle-selector-form/components/DeferredVehicleSelectorForm";
 import Container from "@/components/ui/Container";
 
 const heading = "Premium Quality Used OEM Car Parts";
@@ -38,20 +38,21 @@ export default function Hero() {
 
   return (
     <section
-      className="relative overflow-hidden bg-slate-50 dark:bg-slate-950"
+      className="relative min-h-[1850px] overflow-hidden bg-slate-50 dark:bg-slate-950 sm:min-h-[1530px] lg:min-h-0"
     >
-      {/* Background Image */}
-      <div className="absolute inset-0">
-        <Image
-          src="/optimized/hero-home.webp"
-          alt="OEM Used Auto Parts"
-          fill
-          priority
-          sizes="100vw"
-          quality={72}
-          className="object-cover opacity-95 dark:opacity-85"
-        />
-      </div>
+      {/* Keep the LCP image in the document preload scanner. A CSS background
+          is discovered later and was adding roughly a full network round trip. */}
+      <Image
+        src="/optimized/hero-home.webp"
+        alt=""
+        fill
+        priority
+        fetchPriority="high"
+        decoding="sync"
+        quality={70}
+        sizes="100vw"
+        className="object-cover object-center opacity-95 dark:opacity-85"
+      />
 
       {/* Overlay */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/78 via-slate-950/48 to-slate-950/8 dark:from-slate-950/82 dark:via-slate-950/52 dark:to-slate-950/12" />
@@ -130,7 +131,7 @@ export default function Hero() {
             <div className="absolute inset-0 rounded-[32px] bg-cyan-500/20 blur-3xl" />
 
             <div className="relative mx-auto max-w-lg">
-              <VehicleSelectorForm theme="dark" />
+              <DeferredVehicleSelectorForm theme="dark" />
             </div>
           </div>
 

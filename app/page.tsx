@@ -15,19 +15,21 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <HeroTrustStrip />
-      <QualityParts />
-      <SectionDivider />
-      <Brands />
-      <SectionDivider />
-      <Trust />
-      <Services />
-      <AuthorityStats />
-      <HowItWorks />
-      <SectionDivider />
-      <MiniAuthorityStrip />
-      <CustomerStories />
-      <CTA />
+      <div className="deferred-page-content">
+        <HeroTrustStrip />
+        <QualityParts />
+        <SectionDivider />
+        <Brands />
+        <SectionDivider />
+        <Trust />
+        <Services />
+        <AuthorityStats />
+        <HowItWorks />
+        <SectionDivider />
+        <MiniAuthorityStrip />
+        <CustomerStories />
+        <CTA />
+      </div>
     </>
   );
 }

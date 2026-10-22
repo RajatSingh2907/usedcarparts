@@ -121,7 +121,7 @@ html.dark .border-slate-300 {
 h1,
 h2,
 h3 {
-  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), sans-serif;
 }
 
 * {
@@ -155,8 +155,15 @@ a {
   animation: rise-in 650ms ease 220ms both;
 }
 
-.animate-premium-float {
-  animation: premium-float 6s ease-in-out infinite;
+.animate-cookie-consent {
+  animation: cookie-consent-in 350ms ease-out both;
+}
+
+/* Keep the full page and its visual design intact while avoiding layout work
+   for homepage content that is far below the first viewport. */
+.deferred-page-content {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 11000px;
 }
 
 @keyframes rise-in {
@@ -171,14 +178,15 @@ a {
   }
 }
 
-@keyframes premium-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-1deg);
+@keyframes cookie-consent-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
   }
 
-  50% {
-    transform: translateY(-10px) rotate(1deg);
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -190,7 +198,7 @@ a {
   .animate-rise,
   .animate-rise-delay-1,
   .animate-rise-delay-2,
-  .animate-premium-float {
+  .animate-cookie-consent {
     animation: none;
   }
 }
@@ -228,13 +236,13 @@ a {
 .marquee-track {
   display: flex;
   width: max-content;
-  transform: translateZ(0);
-  animation: marquee-left 32s linear infinite;
+  will-change: transform;
+  animation: marquee-left 42s linear infinite;
 }
 
-.marquee-reverse {
-  transform: translateZ(0);
-  animation-name: marquee-right;
+.brand-marquee:hover .marquee-track,
+.brand-marquee:focus-within .marquee-track {
+  animation-play-state: paused;
 }
 
 @keyframes marquee-left {
@@ -243,23 +251,18 @@ a {
   }
 
   to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes marquee-right {
-  from {
-    transform: translateX(-50%);
-  }
-
-  to {
-    transform: translateX(0);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none;
+    transform: none;
+  }
+
+  .brand-marquee-copy {
+    display: none;
   }
 }
 

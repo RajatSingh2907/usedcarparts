@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
 import { useCookieConsent } from "./CookieConsentProvider";
+
+// The dialog is only reachable from this late-page banner, so keep its code
+// out of the initial route bundle without changing when it is displayed.
+const CookiePreferencesModal = dynamic(() => import("./CookiePreferencesModal"));
 
 export default function CookieConsentBanner() {
   const { isReady, hasResponded, acceptAll, rejectNonEssential, openPreferences } = useCookieConsent();
@@ -34,12 +38,7 @@ export default function CookieConsentBanner() {
 
   return (
     <section role="region" aria-label="Cookie consent" className="fixed bottom-3 right-3 z-[60] w-[calc(100%-1.5rem)] sm:bottom-5 sm:right-5 sm:w-80">
-    <motion.div
-  initial={{ opacity: 0, y: 20, scale: 0.96 }}
-  animate={{ opacity: 1, y: 0, scale: 1 }}
-  transition={{ duration: 0.35 }}
-  className="fixed bottom-3 right-4 z-50 w-[360px] rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
->
+    <div className="animate-cookie-consent fixed bottom-3 right-4 z-50 w-[360px] rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
   <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-600">
     Cookie Settings
   </p>
@@ -83,7 +82,8 @@ export default function CookieConsentBanner() {
       Accept
     </Button>
   </div>
-</motion.div>
+    </div>
+    <CookiePreferencesModal />
     </section>
   );
 }

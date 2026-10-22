@@ -3,100 +3,62 @@ import Link from "next/link";
 
 import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
-import { brands, type Brand } from "@/lib/brand-pages";
+import { brands } from "@/lib/brand-pages";
 
-function MarqueeRow({ items, reverse = false }: { items: readonly Brand[]; reverse?: boolean }) {
-  const loopItems = [...items, ...items];
-  return (
-    <div className="relative overflow-hidden">
-      <div className={reverse ? "marquee-track marquee-reverse" : "marquee-track"}>
-        {loopItems.map((brand, index) => (
-          <Link
-            key={`${brand.name}-${index}`}
-            href={`/used-auto-parts/${brand.slug}`}
-            className="group mx-2 flex min-w-[180px] items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm shadow-slate-900/5 transition-all duration-300 hover:border-cyan-300/70 hover:bg-slate-50 dark:border-white/15 dark:bg-slate-900/85 dark:hover:border-cyan-300/60 dark:hover:bg-slate-800"
-          >
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-white p-0.5 text-[10px] font-black text-cyan-700 shadow-sm ring-1 ring-slate-300">
-              {brand.logo ? (
-                <Image
-                  src={`/brands/${brand.logo}`}
-                  alt={`${brand.name} logo`}
-                  width={40}
-                  height={40}
-                  className="h-10 w-10 object-contain drop-shadow-[0_1px_2px_rgba(15,23,42,0.45)]"
-                />
-              ) : (
-                brand.name.slice(0, 3).toUpperCase()
-              )}
-            </div>
-            <p className="text-sm font-semibold text-slate-900 dark:text-white">{brand.name}</p>
-          </Link>
-        ))}
-      </div>
-    </div>
+// One compact, CSS-driven marquee keeps motion inexpensive. The second set is
+// decorative only and exists solely to make the loop seamless.
+const featuredBrands = brands.slice(0, 16);
+
+function BrandLogo({ brand, duplicate = false }: { brand: (typeof featuredBrands)[number]; duplicate?: boolean }) {
+  const content = (
+    <>
+      <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-white p-0.5 text-[10px] font-black text-cyan-700 shadow-sm ring-1 ring-slate-300">
+        {brand.logo ? <Image src={`/brands/${brand.logo}`} alt="" width={40} height={40} sizes="40px" className="h-10 w-10 object-contain" /> : brand.name.slice(0, 3).toUpperCase()}
+      </span>
+      <span className="text-xs font-semibold text-slate-900 dark:text-white">{brand.name}</span>
+    </>
+  );
+
+  const classes = "flex min-h-24 w-40 shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-4 text-center shadow-sm dark:border-white/10 dark:bg-slate-900";
+
+  return duplicate ? (
+    <div className={classes}>{content}</div>
+  ) : (
+    <Link href={`/used-auto-parts/${brand.slug}`} prefetch={false} className={`${classes} hover:border-cyan-300 hover:bg-white dark:hover:border-cyan-300/60 dark:hover:bg-slate-800`}>
+      {content}
+    </Link>
   );
 }
 
 export default function Brands() {
-  const topRow = brands.slice(0, 10);
-  const middleRow = brands.slice(10, 20);
-  const bottomRow = brands.slice(10);
-
   return (
     <section className="border-t border-slate-200 bg-white py-20 dark:border-white/5 dark:bg-slate-950">
-      {/* Subtle top glow */}
       <div className="mb-16 h-px w-full bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent" />
-
       <Container>
         <Reveal>
-          <div className="text-center mb-12">
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/8 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-cyan-700 dark:text-cyan-400">
-              Search by Brand
-            </span>
-            <h2
-              className="bg-gradient-to-r from-cyan-500 via-blue-500 to-sky-700 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl dark:from-cyan-300 dark:via-blue-400 dark:to-sky-500"
-            >
-              OEM Parts for Every Major Make
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-base text-slate-600 dark:text-slate-400">
-              Domestic and foreign vehicles covered. Click any brand to find parts instantly.
-            </p>
+          <div className="mb-12 text-center">
+            <span className="mb-4 inline-flex rounded-full border border-cyan-500/20 bg-cyan-500/8 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-cyan-700 dark:text-cyan-400">Search by Brand</span>
+            <h2 className="bg-gradient-to-r from-cyan-500 via-blue-500 to-sky-700 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl dark:from-cyan-300 dark:via-blue-400 dark:to-sky-500">OEM Parts for Every Major Make</h2>
+            <p className="mx-auto mt-3 max-w-xl text-base text-slate-600 dark:text-slate-400">Domestic and foreign vehicles covered. Choose a popular make or browse the full directory.</p>
           </div>
         </Reveal>
 
-        <Reveal>
-          <div className="space-y-4">
-            <MarqueeRow items={topRow} />
-            <MarqueeRow items={bottomRow} reverse />
-            <MarqueeRow items={middleRow} />
+        <div className="brand-marquee overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
+          <div className="marquee-track">
+            <div className="brand-marquee-set flex shrink-0 gap-3 pr-3">
+              {featuredBrands.map((brand) => <BrandLogo key={brand.slug} brand={brand} />)}
+            </div>
+            <div aria-hidden="true" className="brand-marquee-copy brand-marquee-set flex shrink-0 gap-3 pr-3">
+              {featuredBrands.map((brand) => <BrandLogo key={`copy-${brand.slug}`} brand={brand} duplicate />)}
+            </div>
           </div>
-        </Reveal>
+        </div>
 
-        {/* View all CTA */}
-        <Reveal>
-  <div className="mt-10 flex justify-center">
-    <Link
-      href="/used-auto-parts"
-      className="group relative inline-flex items-center gap-3 rounded-full border border-cyan-300/20 bg-white/5 px-8 py-4 text-sm font-bold uppercase tracking-[0.18em] text-cyan-700 shadow-md backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:border-cyan-300/50 hover:bg-cyan-50 dark:border-white/10 dark:bg-white/5 dark:text-cyan-200 dark:hover:bg-white/10 dark:hover:text-white"
-    >
-      Browse all makes & models
-
-      <svg
-        className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth={2}
-        aria-hidden="true"
-      >
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-      </svg>
-
-      {/* hover shine effect (same style as your premium buttons) */}
-      <span className="absolute inset-0 -translate-x-full bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.25),transparent)] opacity-0 transition-all duration-700 group-hover:translate-x-full group-hover:opacity-100" />
-    </Link>
-  </div>
-</Reveal>
+        <div className="mt-10 flex justify-center">
+          <Link href="/used-auto-parts" prefetch={false} className="inline-flex min-h-12 items-center rounded-full border border-cyan-300/30 px-8 py-3 text-sm font-bold uppercase tracking-[0.14em] text-cyan-700 transition-colors hover:bg-cyan-50 dark:border-white/10 dark:text-cyan-200 dark:hover:bg-white/10">
+            Browse all makes &amp; models <span aria-hidden="true" className="ml-2">→</span>
+          </Link>
+        </div>
       </Container>
     </section>
   );
